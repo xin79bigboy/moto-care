@@ -20,7 +20,7 @@
 
 <link rel="icon" type="image/png" href="icon-192.png">
 
-<title data-page-node-id="CmuZKK7nuVnExcy1TFG1Pf" data-pnid-children="WoegkewgyuCURffRDGUrOc">摩托车保养管理工作台</title>
+<title data-page-node-id="CmuZKK7nuVnExcy1TFG1Pf" data-pnid-children="WoegkewgyuCURffRDGUrOc">保养日记</title>
 
 <script>(()=>{var qv=Object.create;var Hi=Object.defineProperty;var $v=Object.getOwnPropertyDescriptor;var Lv=Object.getOwnPropertyNames;var Mv=Object.getPrototypeOf,Nv=Object.prototype.hasOwnProperty;var df=r=>Hi(r,"__esModule",{value:!0});var hf=r=>{if(typeof require!="undefined")return require(r);throw new Error('Dynamic require of "'+r+'" is not supported')};var P=(r,e)=>()=>(r&&(e=r(r=0)),e);var x=(r,e)=>()=>(e||r((e={exports:{}}).exports,e),e.exports),Ge=(r,e)=>{df(r);for(var t in e)Hi(r,t,{get:e[t],enumerable:!0})},Bv=(r,e,t)=>{if(e&&typeof e=="object"||typeof e=="function")for(let i of Lv(e))!Nv.call(r,i)&&i!=="default"&&Hi(r,i,{get:()=>e[i],enumerable:!(t=$v(e,i))||t.enumerable});return r},pe=r=>Bv(df(Hi(r!=null?qv(Mv(r)):{},"default",r&&r.__esModule&&"default"in r?{get:()=>r.default,enumerable:!0}:{value:r,enumerable:!0})),r);var m,u=P(()=>{m={platform:"",env:{},versions:{node:"14.17.6"}}});var Fv,be,ft=P(()=>{u();Fv=0,be={readFileSync:r=>self[r]||"",statSync:()=>({mtimeMs:Fv++}),promises:{readFile:r=>Promise.resolve(self[r]||"")}}});var Fs=x((oP,gf)=>{u();"use strict";var mf=class{constructor(e={}){if(!(e.maxSize&&e.maxSize>0))throw new TypeError("`maxSize` must be a number greater than 0");if(typeof e.maxAge=="number"&&e.maxAge===0)throw new TypeError("`maxAge` must be a number greater than 0");this.maxSize=e.maxSize,this.maxAge=e.maxAge||1/0,this.onEviction=e.onEviction,this.cache=new Map,this.oldCache=new Map,this._size=0}_emitEvictions(e){if(typeof this.onEviction=="function")for(let[t,i]of e)this.onEviction(t,i.value)}_deleteIfExpired(e,t){return typeof t.expiry=="number"&&t.expiry<=Date.now()?(typeof this.onEviction=="function"&&this.onEviction(e,t.value),this.delete(e)):!1}_getOrDeleteIfExpired(e,t){if(this._deleteIfExpired(e,t)===!1)return t.value}_getItemValue(e,t){return t.expiry?this._getOrDeleteIfExpired(e,t):t.value}_peek(e,t){let i=t.get(e);return this._getItemValue(e,i)}_set(e,t){this.cache.set(e,t),this._size++,this._size>=this.maxSize&&(this._size=0,this._emitEvictions(this.oldCache),this.oldCache=this.cache,this.cache=new Map)}_moveToRecent(e,t){this.oldCache.delete(e),this._set(e,t)}*_entriesAscending(){for(let e of this.oldCache){let[t,i]=e;this.cache.has(t)||this._deleteIfExpired(t,i)===!1&&(yield e)}for(let e of this.cache){let[t,i]=e;this._deleteIfExpired(t,i)===!1&&(yield e)}}get(e){if(this.cache.has(e)){let t=this.cache.get(e);return this._getItemValue(e,t)}if(this.oldCache.has(e)){let t=this.oldCache.get(e);if(this._deleteIfExpired(e,t)===!1)return this._moveToRecent(e,t),t.value}}set(e,t,{maxAge:i=this.maxAge===1/0?void 0:Date.now()+this.maxAge}={}){this.cache.has(e)?this.cache.set(e,{value:t,maxAge:i}):this._set(e,{value:t,expiry:i})}has(e){return this.cache.has(e)?!this._deleteIfExpired(e,this.cache.get(e)):this.oldCache.has(e)?!this._deleteIfExpired(e,this.oldCache.get(e)):!1}peek(e){if(this.cache.has(e))return this._peek(e,this.cache);if(this.oldCache.has(e))return this._peek(e,this.oldCache)}delete(e){let t=this.cache.delete(e);return t&&this._size--,this.oldCache.delete(e)||t}clear(){this.cache.clear(),this.oldCache.clear(),this._size=0}resize(e){if(!(e&&e>0))throw new TypeError("`maxSize` must be a number greater than 0");let t=[...this._entriesAscending()],i=t.length-e;i<0?(this.cache=new Map(t),this.oldCache=new Map,this._size=t.length):(i>0&&this._emitEvictions(t.slice(0,i)),this.oldCache=new Map(t.slice(i)),this.cache=new Map,this._size=0),this.maxSize=e}*keys(){for(let[e]of this)yield e}*values(){for(let[,e]of this)yield e}*[Symbol.iterator](){for(let e of this.cache){let[t,i]=e;this._deleteIfExpired(t,i)===!1&&(yield[t,i.value])}for(let e of this.oldCache){let[t,i]=e;this.cache.has(t)||this._deleteIfExpired(t,i)===!1&&(yield[t,i.value])}}*entriesDescending(){let e=[...this.cache];for(let t=e.length-1;t>=0;--t){let i=e[t],[n,s]=i;this._deleteIfExpired(n,s)===!1&&(yield[n,s.value])}e=[...this.oldCache];for(let t=e.length-1;t>=0;--t){let i=e[t],[n,s]=i;this.cache.has(n)||this._deleteIfExpired(n,s)===!1&&(yield[n,s.value])}}*entriesAscending(){for(let[e,t]of this._entriesAscending())yield[e,t.value]}get size(){if(!this._size)return this.oldCache.size;let e=0;for(let t of this.oldCache.keys())this.cache.has(t)||e++;return Math.min(this._size+e,this.maxSize)}};gf.exports=mf});var yf,bf=P(()=>{u();yf=r=>r&&r._hash});function Wi(r){return yf(r,{ignoreUnknown:!0})}var wf=P(()=>{u();bf()});function xt(r){if(r=`${r}`,r==="0")return"0";if(/^[+-]?(\d+|\d*\.\d+)(e[+-]?\d+)?(%|\w+)?$/.test(r))return r.replace(/^[+-]?/,t=>t==="-"?"":"-");let e=["var","calc","min","max","clamp"];for(let t of e)if(r.includes(`${t}(`))return`calc(${r} * -1)`}var Gi=P(()=>{u()});var vf,xf=P(()=>{u();vf=["preflight","container","accessibility","pointerEvents","visibility","position","inset","isolation","zIndex","order","gridColumn","gridColumnStart","gridColumnEnd","gridRow","gridRowStart","gridRowEnd","float","clear","margin","boxSizing","lineClamp","display","aspectRatio","size","height","maxHeight","minHeight","width","minWidth","maxWidth","flex","flexShrink","flexGrow","flexBasis","tableLayout","captionSide","borderCollapse","borderSpacing","transformOrigin","translate","rotate","skew","scale","transform","animation","cursor","touchAction","userSelect","resize","scrollSnapType","scrollSnapAlign","scrollSnapStop","scrollMargin","scrollPadding","listStylePosition","listStyleType","listStyleImage","appearance","columns","breakBefore","breakInside","breakAfter","gridAutoColumns","gridAutoFlow","gridAutoRows","gridTemplateColumns","gridTemplateRows","flexDirection","flexWrap","placeContent","placeItems","alignContent","alignItems","justifyContent","justifyItems","gap","space","divideWidth","divideStyle","divideColor","divideOpacity","placeSelf","alignSelf","justifySelf","overflow","overscrollBehavior","scrollBehavior","textOverflow","hyphens","whitespace","textWrap","wordBreak","borderRadius","borderWidth","borderStyle","borderColor","borderOpacity","backgroundColor","backgroundOpacity","backgroundImage","gradientColorStops","boxDecorationBreak","backgroundSize","backgroundAttachment","backgroundClip","backgroundPosition","backgroundRepeat","backgroundOrigin","fill","stroke","strokeWidth","objectFit","objectPosition","padding","textAlign","textIndent","verticalAlign","fontFamily","fontSize","fontWeight","textTransform","fontStyle","fontVariantNumeric","lineHeight","letterSpacing","textColor","textOpacity","textDecoration","textDecorationColor","textDecorationStyle","textDecorationThickness","textUnderlineOffset","fontSmoothing","placeholderColor","placeholderOpacity","caretColor","accentColor","opacity","backgroundBlendMode","mixBlendMode","boxShadow","boxShadowColor","outlineStyle","outlineWidth","outlineOffset","outlineColor","ringWidth","ringColor","ringOpacity","ringOffsetWidth","ringOffsetColor","blur","brightness","contrast","dropShadow","grayscale","hueRotate","invert","saturate","sepia","filter","backdropBlur","backdropBrightness","backdropContrast","backdropGrayscale","backdropHueRotate","backdropInvert","backdropOpacity","backdropSaturate","backdropSepia","backdropFilter","transitionProperty","transitionDelay","transitionDuration","transitionTimingFunction","willChange","contain","content","forcedColorAdjust"]});function kf(r,e){return r===void 0?e:Array.isArray(r)?r:[...new Set(e.filter(i=>r!==!1&&r[i]!==!1).concat(Object.keys(r).filter(i=>r[i]!==!1)))]}var Sf=P(()=>{u()});var Af={};Ge(Af,{default:()=>Qe});var Qe,Qi=P(()=>{u();Qe=new Proxy({},{get:()=>String})});function js(r,e,t){typeof m!="undefined"&&m.env.JEST_WORKER_ID||t&&Cf.has(t)||(t&&Cf.add(t),console.warn(""),e.forEach(i=>console.warn(r,"-",i)))}function zs(r){return Qe.dim(r)}var Cf,G,Be=P(()=>{u();Qi();Cf=new Set;G={info(r,e){js(Qe.bold(Qe.cyan("info")),...Array.isArray(r)?[r]:[e,r])},warn(r,e){["content-problems"].includes(r)||js(Qe.bold(Qe.yellow("warn")),...Array.isArray(r)?[r]:[e,r])},risk(r,e){js(Qe.bold(Qe.magenta("risk")),...Array.isArray(r)?[r]:[e,r])}}});var _f={};Ge(_f,{default:()=>Us});function qr({version:r,from:e,to:t}){G.warn(`${e}-color-renamed`,[`As of Tailwind CSS ${r}, \`${e}\` has been renamed to \`${t}\`.`,"Update your configuration file to silence this warning."])}var Us,Vs=P(()=>{u();Be();Us={inherit:"inherit",current:"currentColor",transparent:"transparent",black:"#000",white:"#fff",slate:{50:"#f8fafc",100:"#f1f5f9",200:"#e2e8f0",300:"#cbd5e1",400:"#94a3b8",500:"#64748b",600:"#475569",700:"#334155",800:"#1e293b",900:"#0f172a",950:"#020617"},gray:{50:"#f9fafb",100:"#f3f4f6",200:"#e5e7eb",300:"#d1d5db",400:"#9ca3af",500:"#6b7280",600:"#4b5563",700:"#374151",800:"#1f2937",900:"#111827",950:"#030712"},zinc:{50:"#fafafa",100:"#f4f4f5",200:"#e4e4e7",300:"#d4d4d8",400:"#a1a1aa",500:"#71717a",600:"#52525b",700:"#3f3f46",800:"#27272a",900:"#18181b",950:"#09090b"},neutral:{50:"#fafafa",100:"#f5f5f5",200:"#e5e5e5",300:"#d4d4d4",400:"#a3a3a3",500:"#737373",600:"#525252",700:"#404040",800:"#262626",900:"#171717",950:"#0a0a0a"},stone:{50:"#fafaf9",100:"#f5f5f4",200:"#e7e5e4",300:"#d6d3d1",400:"#a8a29e",500:"#78716c",600:"#57534e",700:"#44403c",800:"#292524",900:"#1c1917",950:"#0c0a09"},red:{50:"#fef2f2",100:"#fee2e2",200:"#fecaca",300:"#fca5a5",400:"#f87171",500:"#ef4444",600:"#dc2626",700:"#b91c1c",800:"#991b1b",900:"#7f1d1d",950:"#450a0a"},orange:{50:"#fff7ed",100:"#ffedd5",200:"#fed7aa",300:"#fdba74",400:"#fb923c",500:"#f97316",600:"#ea580c",700:"#c2410c",800:"#9a3412",900:"#7c2d12",950:"#431407"},amber:{50:"#fffbeb",100:"#fef3c7",200:"#fde68a",300:"#fcd34d",400:"#fbbf24",500:"#f59e0b",600:"#d97706",700:"#b45309",800:"#92400e",900:"#78350f",950:"#451a03"},yellow:{50:"#fefce8",100:"#fef9c3",200:"#fef08a",300:"#fde047",400:"#facc15",500:"#eab308",600:"#ca8a04",700:"#a16207",800:"#854d0e",900:"#713f12",950:"#422006"},lime:{50:"#f7fee7",100:"#ecfccb",200:"#d9f99d",300:"#bef264",400:"#a3e635",500:"#84cc16",600:"#65a30d",700:"#4d7c0f",800:"#3f6212",900:"#365314",950:"#1a2e05"},green:{50:"#f0fdf4",100:"#dcfce7",200:"#bbf7d0",300:"#86efac",400:"#4ade80",500:"#22c55e",600:"#16a34a",700:"#15803d",800:"#166534",900:"#14532d",950:"#052e16"},emerald:{50:"#ecfdf5",100:"#d1fae5",200:"#a7f3d0",300:"#6ee7b7",400:"#34d399",500:"#10b981",600:"#059669",700:"#047857",800:"#065f46",900:"#064e3b",950:"#022c22"},teal:{50:"#f0fdfa",100:"#ccfbf1",200:"#99f6e4",300:"#5eead4",400:"#2dd4bf",500:"#14b8a6",600:"#0d9488",700:"#0f766e",800:"#115e59",900:"#134e4a",950:"#042f2e"},cyan:{50:"#ecfeff",100:"#cffafe",200:"#a5f3fc",300:"#67e8f9",400:"#22d3ee",500:"#06b6d4",600:"#0891b2",700:"#0e7490",800:"#155e75",900:"#164e63",950:"#083344"},sky:{50:"#f0f9ff",100:"#e0f2fe",200:"#bae6fd",300:"#7dd3fc",400:"#38bdf8",500:"#0ea5e9",600:"#0284c7",700:"#0369a1",800:"#075985",900:"#0c4a6e",950:"#082f49"},blue:{50:"#eff6ff",100:"#dbeafe",200:"#bfdbfe",300:"#93c5fd",400:"#60a5fa",500:"#3b82f6",600:"#2563eb",700:"#1d4ed8",800:"#1e40af",900:"#1e3a8a",950:"#172554"},indigo:{50:"#eef2ff",100:"#e0e7ff",200:"#c7d2fe",300:"#a5b4fc",400:"#818cf8",500:"#6366f1",600:"#4f46e5",700:"#4338ca",800:"#3730a3",900:"#312e81",950:"#1e1b4b"},violet:{50:"#f5f3ff",100:"#ede9fe",200:"#ddd6fe",300:"#c4b5fd",400:"#a78bfa",500:"#8b5cf6",600:"#7c3aed",700:"#6d28d9",800:"#5b21b6",900:"#4c1d95",950:"#2e1065"},purple:{50:"#faf5ff",100:"#f3e8ff",200:"#e9d5ff",300:"#d8b4fe",400:"#c084fc",500:"#a855f7",600:"#9333ea",700:"#7e22ce",800:"#6b21a8",900:"#581c87",950:"#3b0764"},fuchsia:{50:"#fdf4ff",100:"#fae8ff",200:"#f5d0fe",300:"#f0abfc",400:"#e879f9",500:"#d946ef",600:"#c026d3",700:"#a21caf",800:"#86198f",900:"#701a75",950:"#4a044e"},pink:{50:"#fdf2f8",100:"#fce7f3",200:"#fbcfe8",300:"#f9a8d4",400:"#f472b6",500:"#ec4899",600:"#db2777",700:"#be185d",800:"#9d174d",900:"#831843",950:"#500724"},rose:{50:"#fff1f2",100:"#ffe4e6",200:"#fecdd3",300:"#fda4af",400:"#fb7185",500:"#f43f5e",600:"#e11d48",700:"#be123c",800:"#9f1239",900:"#881337",950:"#4c0519"},get lightBlue(){return qr({version:"v2.2",from:"lightBlue",to:"sky"}),this.sky},get warmGray(){return qr({version:"v3.0",from:"warmGray",to:"stone"}),this.stone},get trueGray(){return qr({version:"v3.0",from:"trueGray",to:"neutral"}),this.neutral},get coolGray(){return qr({version:"v3.0",from:"coolGray",to:"gray"}),this.gray},get blueGray(){return qr({version:"v3.0",from:"blueGray",to:"slate"}),this.slate}}});function Hs(r,...e){for(let t of e){for(let i in t)r?.hasOwnProperty?.(i)||(r[i]=t[i]);for(let i of Object.getOwnPropertySymbols(t))r?.hasOwnProperty?.(i)||(r[i]=t[i])}return r}var Ef=P(()=>{u()});function kt(r){if(Array.isArray(r))return r;let e=r.split("[").length-1,t=r.split("]").length-1;if(e!==t)throw new Error(`Path is invalid. Has unbalanced brackets: ${r}`);return r.split(/\.(?![^\[]*\])|[\[\]]/g).filter(Boolean)}var Yi=P(()=>{u()});function we(r,e){return Ki.future.includes(e)?r.future==="all"||(r?.future?.[e]??Of[e]??!1):Ki.experimental.includes(e)?r.experimental==="all"||(r?.experimental?.[e]??Of[e]??!1):!1}function Tf(r){return r.experimental==="all"?Ki.experimental:Object.keys(r?.experimental??{}).filter(e=>Ki.experimental.includes(e)&&r.experimental[e])}function Rf(r){if(m.env.JEST_WORKER_ID===void 0&&Tf(r).length>0){let e=Tf(r).map(t=>Qe.yellow(t)).join(", ");G.warn("experimental-flags-enabled",[`You have enabled experimental features: ${e}`,"Experimental features in Tailwind CSS are not covered by semver, may introduce breaking changes, and can change at any time."])}}var Of,Ki,ct=P(()=>{u();Qi();Be();Of={optimizeUniversalDefaults:!1,generalizedModifiers:!0,disableColorOpacityUtilitiesByDefault:!1,relativeContentPathsByDefault:!1},Ki={future:["hoverOnlyWhenSupported","respectDefaultRingColorOpacity","disableColorOpacityUtilitiesByDefault","relativeContentPathsByDefault"],experimental:["optimizeUniversalDefaults","generalizedModifiers"]}});function Pf(r){(()=>{if(r.purge||!r.content||!Array.isArray(r.content)&&!(typeof r.content=="object"&&r.content!==null))return!1;if(Array.isArray(r.content))return r.content.every(t=>typeof t=="string"?!0:!(typeof t?.raw!="string"||t?.extension&&typeof t?.extension!="string"));if(typeof r.content=="object"&&r.content!==null){if(Object.keys(r.content).some(t=>!["files","relative","extract","transform"].includes(t)))return!1;if(Array.isArray(r.content.files)){if(!r.content.files.every(t=>typeof t=="string"?!0:!(typeof t?.raw!="string"||t?.extension&&typeof t?.extension!="string")))return!1;if(typeof r.content.extract=="object"){for(let t of Object.values(r.content.extract))if(typeof t!="function")return!1}else if(!(r.content.extract===void 0||typeof r.content.extract=="function"))return!1;if(typeof r.content.transform=="object"){for(let t of Object.values(r.content.transform))if(typeof t!="function")return!1}else if(!(r.content.transform===void 0||typeof r.content.transform=="function"))return!1;if(typeof r.content.relative!="boolean"&&typeof r.content.relative!="undefined")return!1}return!0}return!1})()||G.warn("purge-deprecation",["The `purge`/`content` options have changed in Tailwind CSS v3.0.","Update your configuration file to eliminate this warning.","https://tailwindcss.com/docs/upgrade-guide#configure-content-sources"]),r.safelist=(()=>{let{content:t,purge:i,safelist:n}=r;return Array.isArray(n)?n:Array.isArray(t?.safelist)?t.safelist:Array.isArray(i?.safelist)?i.safelist:Array.isArray(i?.options?.safelist)?i.options.safelist:[]})(),r.blocklist=(()=>{let{blocklist:t}=r;if(Array.isArray(t)){if(t.every(i=>typeof i=="string"))return t;G.warn("blocklist-invalid",["The `blocklist` option must be an array of strings.","https://tailwindcss.com/docs/content-configuration#discarding-classes"])}return[]})(),typeof r.prefix=="function"?(G.warn("prefix-function",["As of Tailwind CSS v3.0, `prefix` cannot be a function.","Update `prefix` in your configuration to be a string to eliminate this warning.","https://tailwindcss.com/docs/upgrade-guide#prefix-cannot-be-a-function"]),r.prefix=""):r.prefix=r.prefix??"",r.content={relative:(()=>{let{content:t}=r;return t?.relative?t.relative:we(r,"relativeContentPathsByDefault")})(),files:(()=>{let{content:t,purge:i}=r;return Array.isArray(i)?i:Array.isArray(i?.content)?i.content:Array.isArray(t)?t:Array.isArray(t?.content)?t.content:Array.isArray(t?.files)?t.files:[]})(),extract:(()=>{let t=(()=>r.purge?.extract?r.purge.extract:r.content?.extract?r.content.extract:r.purge?.extract?.DEFAULT?r.purge.extract.DEFAULT:r.content?.extract?.DEFAULT?r.content.extract.DEFAULT:r.purge?.options?.extractors?r.purge.options.extractors:r.content?.options?.extractors?r.content.options.extractors:{})(),i={},n=(()=>{if(r.purge?.options?.defaultExtractor)return r.purge.options.defaultExtractor;if(r.content?.options?.defaultExtractor)return r.content.options.defaultExtractor})();if(n!==void 0&&(i.DEFAULT=n),typeof t=="function")i.DEFAULT=t;else if(Array.isArray(t))for(let{extensions:s,extractor:a}of t??[])for(let o of s)i[o]=a;else typeof t=="object"&&t!==null&&Object.assign(i,t);return i})(),transform:(()=>{let t=(()=>r.purge?.transform?r.purge.transform:r.content?.transform?r.content.transform:r.purge?.transform?.DEFAULT?r.purge.transform.DEFAULT:r.content?.transform?.DEFAULT?r.content.transform.DEFAULT:{})(),i={};return typeof t=="function"?i.DEFAULT=t:typeof t=="object"&&t!==null&&Object.assign(i,t),i})()};for(let t of r.content.files)if(typeof t=="string"&&/{([^,]*?)}/g.test(t)){G.warn("invalid-glob-braces",[`The glob pattern ${zs(t)} in your Tailwind CSS configuration is invalid.`,`Update it to ${zs(t.replace(/{([^,]*?)}/g,"$1"))} to silence this warning.`]);break}return r}var If=P(()=>{u();ct();Be()});function ke(r){if(Object.prototype.toString.call(r)!=="[object Object]")return!1;let e=Object.getPrototypeOf(r);return e===null||Object.getPrototypeOf(e)===null}var Kt=P(()=>{u()});function St(r){return Array.isArray(r)?r.map(e=>St(e)):typeof r=="object"&&r!==null?Object.fromEntries(Object.entries(r).map(([e,t])=>[e,St(t)])):r}var Xi=P(()=>{u()});function jt(r){return r.replace(/\\,/g,"\\2c ")}var Zi=P(()=>{u()});var Ws,Df=P(()=>{u();Ws={aliceblue:[240,248,255],antiquewhite:[250,235,215],aqua:[0,255,255],aquamarine:[127,255,212],azure:[240,255,255],beige:[245,245,220],bisque:[255,228,196],black:[0,0,0],blanchedalmond:[255,235,205],blue:[0,0,255],blueviolet:[138,43,226],brown:[165,42,42],burlywood:[222,184,135],cadetblue:[95,158,160],chartreuse:[127,255,0],chocolate:[210,105,30],coral:[255,127,80],cornflowerblue:[100,149,237],cornsilk:[255,248,220],crimson:[220,20,60],cyan:[0,255,255],darkblue:[0,0,139],darkcyan:[0,139,139],darkgoldenrod:[184,134,11],darkgray:[169,169,169],darkgreen:[0,100,0],darkgrey:[169,169,169],darkkhaki:[189,183,107],darkmagenta:[139,0,139],darkolivegreen:[85,107,47],darkorange:[255,140,0],darkorchid:[153,50,204],darkred:[139,0,0],darksalmon:[233,150,122],darkseagreen:[143,188,143],darkslateblue:[72,61,139],darkslategray:[47,79,79],darkslategrey:[47,79,79],darkturquoise:[0,206,209],darkviolet:[148,0,211],deeppink:[255,20,147],deepskyblue:[0,191,255],dimgray:[105,105,105],dimgrey:[105,105,105],dodgerblue:[30,144,255],firebrick:[178,34,34],floralwhite:[255,250,240],forestgreen:[34,139,34],fuchsia:[255,0,255],gainsboro:[220,220,220],ghostwhite:[248,248,255],gold:[255,215,0],goldenrod:[218,165,32],gray:[128,128,128],green:[0,128,0],greenyellow:[173,255,47],grey:[128,128,128],honeydew:[240,255,240],hotpink:[255,105,180],indianred:[205,92,92],indigo:[75,0,130],ivory:[255,255,240],khaki:[240,230,140],lavender:[230,230,250],lavenderblush:[255,240,245],lawngreen:[124,252,0],lemonchiffon:[255,250,205],lightblue:[173,216,230],lightcoral:[240,128,128],lightcyan:[224,255,255],lightgoldenrodyellow:[250,250,210],lightgray:[211,211,211],lightgreen:[144,238,144],lightgrey:[211,211,211],lightpink:[255,182,193],lightsalmon:[255,160,122],lightseagreen:[32,178,170],lightskyblue:[135,206,250],lightslategray:[119,136,153],lightslategrey:[119,136,153],lightsteelblue:[176,196,222],lightyellow:[255,255,224],lime:[0,255,0],limegreen:[50,205,50],linen:[250,240,230],magenta:[255,0,255],maroon:[128,0,0],mediumaquamarine:[102,205,170],mediumblue:[0,0,205],mediumorchid:[186,85,211],mediumpurple:[147,112,219],mediumseagreen:[60,179,113],mediumslateblue:[123,104,238],mediumspringgreen:[0,250,154],mediumturquoise:[72,209,204],mediumvioletred:[199,21,133],midnightblue:[25,25,112],mintcream:[245,255,250],mistyrose:[255,228,225],moccasin:[255,228,181],navajowhite:[255,222,173],navy:[0,0,128],oldlace:[253,245,230],olive:[128,128,0],olivedrab:[107,142,35],orange:[255,165,0],orangered:[255,69,0],orchid:[218,112,214],palegoldenrod:[238,232,170],palegreen:[152,251,152],paleturquoise:[175,238,238],palevioletred:[219,112,147],papayawhip:[255,239,213],peachpuff:[255,218,185],peru:[205,133,63],pink:[255,192,203],plum:[221,160,221],powderblue:[176,224,230],purple:[128,0,128],rebeccapurple:[102,51,153],red:[255,0,0],rosybrown:[188,143,143],royalblue:[65,105,225],saddlebrown:[139,69,19],salmon:[250,128,114],sandybrown:[244,164,96],seagreen:[46,139,87],seashell:[255,245,238],sienna:[160,82,45],silver:[192,192,192],skyblue:[135,206,235],slateblue:[106,90,205],slategray:[112,128,144],slategrey:[112,128,144],snow:[255,250,250],springgreen:[0,255,127],steelblue:[70,130,180],tan:[210,180,140],teal:[0,128,128],thistle:[216,191,216],tomato:[255,99,71],turquoise:[64,224,208],violet:[238,130,238],wheat:[245,222,179],white:[255,255,255],whitesmoke:[245,245,245],yellow:[255,255,0],yellowgreen:[154,205,50]}});function $r(r,{loose:e=!1}={}){if(typeof r!="string")return null;if(r=r.trim(),r==="transparent")return{mode:"rgb",color:["0","0","0"],alpha:"0"};if(r in Ws)return{mode:"rgb",color:Ws[r].map(s=>s.toString())};let t=r.replace(zv,(s,a,o,l,c)=>["#",a,a,o,o,l,l,c?c+c:""].join("")).match(jv);if(t!==null)return{mode:"rgb",color:[parseInt(t[1],16),parseInt(t[2],16),parseInt(t[3],16)].map(s=>s.toString()),alpha:t[4]?(parseInt(t[4],16)/255).toString():void 0};let i=r.match(Uv)??r.match(Vv);if(i===null)return null;let n=[i[2],i[3],i[4]].filter(Boolean).map(s=>s.toString());return n.length===2&&n[0].startsWith("var(")?{mode:i[1],color:[n[0]],alpha:n[1]}:!e&&n.length!==3||n.length<3&&!n.some(s=>/^var\(.*?\)$/.test(s))?null:{mode:i[1],color:n,alpha:i[5]?.toString?.()}}function Gs({mode:r,color:e,alpha:t}){let i=t!==void 0;return r==="rgba"||r==="hsla"?`${r}(${e.join(", ")}${i?`, ${t}`:""})`:`${r}(${e.join(" ")}${i?` / ${t}`:""})`}var jv,zv,At,Ji,qf,Ct,Uv,Vv,Qs=P(()=>{u();Df();jv=/^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})?$/i,zv=/^#([a-f\d])([a-f\d])([a-f\d])([a-f\d])?$/i,At=/(?:\d+|\d*\.\d+)%?/,Ji=/(?:\s*,\s*|\s+)/,qf=/\s*[,/]\s*/,Ct=/var\(--(?:[^ )]*?)(?:,(?:[^ )]*?|var\(--[^ )]*?\)))?\)/,Uv=new RegExp(`^(rgba?)\\(\\s*(${At.source}|${Ct.source})(?:${Ji.source}(${At.source}|${Ct.source}))?(?:${Ji.source}(${At.source}|${Ct.source}))?(?:${qf.source}(${At.source}|${Ct.source}))?\\s*\\)$`),Vv=new RegExp(`^(hsla?)\\(\\s*((?:${At.source})(?:deg|rad|grad|turn)?|${Ct.source})(?:${Ji.source}(${At.source}|${Ct.source}))?(?:${Ji.source}(${At.source}|${Ct.source}))?(?:${qf.source}(${At.source}|${Ct.source}))?\\s*\\)$`)});function Je(r,e,t){if(typeof r=="function")return r({opacityValue:e});let i=$r(r,{loose:!0});return i===null?t:Gs({...i,alpha:e})}function Ae({color:r,property:e,variable:t}){let i=[].concat(e);if(typeof r=="function")return{[t]:"1",...Object.fromEntries(i.map(s=>[s,r({opacityVariable:t,opacityValue:`var(${t}, 1)`})]))};let n=$r(r);return n===null?Object.fromEntries(i.map(s=>[s,r])):n.alpha!==void 0?Object.fromEntries(i.map(s=>[s,r])):{[t]:"1",...Object.fromEntries(i.map(s=>[s,Gs({...n,alpha:`var(${t}, 1)`})]))}}var Lr=P(()=>{u();Qs()});function ve(r,e){let t=[],i=[],n=0,s=!1;for(let a=0;a<r.length;a++){let o=r[a];t.length===0&&o===e[0]&&!s&&(e.length===1||r.slice(a,a+e.length)===e)&&(i.push(r.slice(n,a)),n=a+e.length),s=s?!1:o==="\\",o==="("||o==="["||o==="{"?t.push(o):(o===")"&&t[t.length-1]==="("||o==="]"&&t[t.length-1]==="["||o==="}"&&t[t.length-1]==="{")&&t.pop()}return i.push(r.slice(n)),i}var zt=P(()=>{u()});function en(r){return ve(r,",").map(t=>{let i=t.trim(),n={raw:i},s=i.split(Wv),a=new Set;for(let o of s)$f.lastIndex=0,!a.has("KEYWORD")&&Hv.has(o)?(n.keyword=o,a.add("KEYWORD")):$f.test(o)?a.has("X")?a.has("Y")?a.has("BLUR")?a.has("SPREAD")||(n.spread=o,a.add("SPREAD")):(n.blur=o,a.add("BLUR")):(n.y=o,a.add("Y")):(n.x=o,a.add("X")):n.color?(n.unknown||(n.unknown=[]),n.unknown.push(o)):n.color=o;return n.valid=n.x!==void 0&&n.y!==void 0,n})}function Lf(r){return r.map(e=>e.valid?[e.keyword,e.x,e.y,e.blur,e.spread,e.color].filter(Boolean).join(" "):e.raw).join(", ")}var Hv,Wv,$f,Ys=P(()=>{u();zt();Hv=new Set(["inset","inherit","initial","revert","unset"]),Wv=/\ +(?![^(]*\))/g,$f=/^-?(\d+|\.\d+)(.*?)$/g});function Ks(r){return Gv.some(e=>new RegExp(`^${e}\\(.*\\)`).test(r))}function K(r,e=null,t=!0){let i=e&&Qv.has(e.property);return r.startsWith("--")&&!i?`var(${r})`:r.includes("url(")?r.split(/(url\(.*?\))/g).filter(Boolean).map(n=>/^url\(.*?\)$/.test(n)?n:K(n,e,!1)).join(""):(r=r.replace(/([^\\])_+/g,(n,s)=>s+" ".repeat(n.length-1)).replace(/^_/g," ").replace(/\\_/g,"_"),t&&(r=r.trim()),r=Yv(r),r)}function Ye(r){return r.includes("=")&&(r=r.replace(/(=.*)/g,(e,t)=>{if(t[1]==="'"||t[1]==='"')return t;if(t.length>2){let i=t[t.length-1];if(t[t.length-2]===" "&&(i==="i"||i==="I"||i==="s"||i==="S"))return`="${t.slice(1,-2)}" ${t[t.length-1]}`}return`="${t.slice(1)}"`})),r}function Yv(r){let e=["theme"],t=["min-content","max-content","fit-content","safe-area-inset-top","safe-area-inset-right","safe-area-inset-bottom","safe-area-inset-left","titlebar-area-x","titlebar-area-y","titlebar-area-width","titlebar-area-height","keyboard-inset-top","keyboard-inset-right","keyboard-inset-bottom","keyboard-inset-left","keyboard-inset-width","keyboard-inset-height","radial-gradient","linear-gradient","conic-gradient","repeating-radial-gradient","repeating-linear-gradient","repeating-conic-gradient","anchor-size"];return r.replace(/(calc|min|max|clamp)\(.+\)/g,i=>{let n="";function s(){let a=n.trimEnd();return a[a.length-1]}for(let a=0;a<i.length;a++){let o=function(f){return f.split("").every((d,p)=>i[a+p]===d)},l=function(f){let d=1/0;for(let h of f){let b=i.indexOf(h,a);b!==-1&&b<d&&(d=b)}let p=i.slice(a,d);return a+=p.length-1,p},c=i[a];if(o("var"))n+=l([")",","]);else if(t.some(f=>o(f))){let f=t.find(d=>o(d));n+=f,a+=f.length-1}else e.some(f=>o(f))?n+=l([")"]):o("[")?n+=l(["]"]):["+","-","*","/"].includes(c)&&!["(","+","-","*","/",","].includes(s())?n+=` ${c} `:n+=c}return n.replace(/\s+/g," ")})}function Xs(r){return r.startsWith("url(")}function Zs(r){return!isNaN(Number(r))||Ks(r)}function Mr(r){return r.endsWith("%")&&Zs(r.slice(0,-1))||Ks(r)}function Nr(r){return r==="0"||new RegExp(`^[+-]?[0-9]*.?[0-9]+(?:[eE][+-]?[0-9]+)?${Xv}$`).test(r)||Ks(r)}function Mf(r){return Zv.has(r)}function Nf(r){let e=en(K(r));for(let t of e)if(!t.valid)return!1;return!0}function Bf(r){let e=0;return ve(r,"_").every(i=>(i=K(i),i.startsWith("var(")?!0:$r(i,{loose:!0})!==null?(e++,!0):!1))?e>0:!1}function Ff(r){let e=0;return ve(r,",").every(i=>(i=K(i),i.startsWith("var(")?!0:Xs(i)||ex(i)||["element(","image(","cross-fade(","image-set("].some(n=>i.startsWith(n))?(e++,!0):!1))?e>0:!1}function ex(r){r=K(r);for(let e of Jv)if(r.startsWith(`${e}(`))return!0;return!1}function jf(r){let e=0;return ve(r,"_").every(i=>(i=K(i),i.startsWith("var(")?!0:tx.has(i)||Nr(i)||Mr(i)?(e++,!0):!1))?e>0:!1}function zf(r){let e=0;return ve(r,",").every(i=>(i=K(i),i.startsWith("var(")?!0:i.includes(" ")&&!/(['"])([^"']+)\1/g.test(i)||/^\d/g.test(i)?!1:(e++,!0)))?e>0:!1}function Uf(r){return rx.has(r)}function Vf(r){return ix.has(r)}function Hf(r){return nx.has(r)}var Gv,Qv,Kv,Xv,Zv,Jv,tx,rx,ix,nx,Br=P(()=>{u();Qs();Ys();zt();Gv=["min","max","clamp","calc"];Qv=new Set(["scroll-timeline-name","timeline-scope","view-timeline-name","font-palette","anchor-name","anchor-scope","position-anchor","position-try-options","scroll-timeline","animation-timeline","view-timeline","position-try"]);Kv=["cm","mm","Q","in","pc","pt","px","em","ex","ch","rem","lh","rlh","vw","vh","vmin","vmax","vb","vi","svw","svh","lvw","lvh","dvw","dvh","cqw","cqh","cqi","cqb","cqmin","cqmax"],Xv=`(?:${Kv.join("|")})`;Zv=new Set(["thin","medium","thick"]);Jv=new Set(["conic-gradient","linear-gradient","radial-gradient","repeating-conic-gradient","repeating-linear-gradient","repeating-radial-gradient"]);tx=new Set(["center","top","right","bottom","left"]);rx=new Set(["serif","sans-serif","monospace","cursive","fantasy","system-ui","ui-serif","ui-sans-serif","ui-monospace","ui-rounded","math","emoji","fangsong"]);ix=new Set(["xx-small","x-small","small","medium","large","x-large","xx-large","xxx-large"]);nx=new Set(["larger","smaller"])});function Wf(r){let e=["cover","contain"];return ve(r,",").every(t=>{let i=ve(t,"_").filter(Boolean);return i.length===1&&e.includes(i[0])?!0:i.length!==1&&i.length!==2?!1:i.every(n=>Nr(n)||Mr(n)||n==="auto")})}var Gf=P(()=>{u();Br();zt()});function Qf(r,e){r.walkClasses(t=>{t.value=e(t.value),t.raws&&t.raws.value&&(t.raws.value=jt(t.raws.value))})}function Yf(r,e){if(!_t(r))return;let t=r.slice(1,-1);if(!!e(t))return K(t)}function sx(r,e={},t){let i=e[r];if(i!==void 0)return xt(i);if(_t(r)){let n=Yf(r,t);return n===void 0?void 0:xt(n)}}function tn(r,e={},{validate:t=()=>!0}={}){let i=e.values?.[r];return i!==void 0?i:e.supportsNegativeValues&&r.startsWith("-")?sx(r.slice(1),e.values,t):Yf(r,t)}function _t(r){return r.startsWith("[")&&r.endsWith("]")}function Kf(r){let e=r.lastIndexOf("/"),t=r.lastIndexOf("[",e),i=r.indexOf("]",e);return r[e-1]==="]"||r[e+1]==="["||t!==-1&&i!==-1&&t<e&&e<i&&(e=r.lastIndexOf("/",t)),e===-1||e===r.length-1?[r,void 0]:_t(r)&&!r.includes("]/[")?[r,void 0]:[r.slice(0,e),r.slice(e+1)]}function Xt(r){if(typeof r=="string"&&r.includes("<alpha-value>")){let e=r;return({opacityValue:t=1})=>e.replace(/<alpha-value>/g,t)}return r}function Xf(r){return K(r.slice(1,-1))}function ax(r,e={},{tailwindConfig:t={}}={}){if(e.values?.[r]!==void 0)return Xt(e.values?.[r]);let[i,n]=Kf(r);if(n!==void 0){let s=e.values?.[i]??(_t(i)?i.slice(1,-1):void 0);return s===void 0?void 0:(s=Xt(s),_t(n)?Je(s,Xf(n)):t.theme?.opacity?.[n]===void 0?void 0:Je(s,t.theme.opacity[n]))}return tn(r,e,{validate:Bf})}function ox(r,e={}){return e.values?.[r]}function qe(r){return(e,t)=>tn(e,t,{validate:r})}function lx(r,e){let t=r.indexOf(e);return t===-1?[void 0,r]:[r.slice(0,t),r.slice(t+1)]}function ea(r,e,t,i){if(t.values&&e in t.values)for(let{type:s}of r??[]){let a=Js[s](e,t,{tailwindConfig:i});if(a!==void 0)return[a,s,null]}if(_t(e)){let s=e.slice(1,-1),[a,o]=lx(s,":");if(!/^[\w-_]+$/g.test(a))o=s;else if(a!==void 0&&!Zf.includes(a))return[];if(o.length>0&&Zf.includes(a))return[tn(`[${o}]`,t),a,null]}let n=ta(r,e,t,i);for(let s of n)return s;return[]}function*ta(r,e,t,i){let n=we(i,"generalizedModifiers"),[s,a]=Kf(e);if(n&&t.modifiers!=null&&(t.modifiers==="any"||typeof t.modifiers=="object"&&(a&&_t(a)||a in t.modifiers))||(s=e,a=void 0),a!==void 0&&s===""&&(s="DEFAULT"),a!==void 0&&typeof t.modifiers=="object"){let l=t.modifiers?.[a]??null;l!==null?a=l:_t(a)&&(a=Xf(a))}for(let{type:l}of r??[]){let c=Js[l](s,t,{tailwindConfig:i});c!==void 0&&(yield[c,l,a??null])}}var Js,Zf,Fr=P(()=>{u();Zi();Lr();Br();Gi();Gf();ct();Js={any:tn,color:ax,url:qe(Xs),image:qe(Ff),length:qe(Nr),percentage:qe(Mr),position:qe(jf),lookup:ox,"generic-name":qe(Uf),"family-name":qe(zf),number:qe(Zs),"line-width":qe(Mf),"absolute-size":qe(Vf),"relative-size":qe(Hf),shadow:qe(Nf),size:qe(Wf)},Zf=Object.keys(Js)});function X(r){return typeof r=="function"?r({}):r}var ra=P(()=>{u()});function Zt(r){return typeof r=="function"}function jr(r,...e){let t=e.pop();for(let i of e)for(let n in i){let s=t(r[n],i[n]);s===void 0?ke(r[n])&&ke(i[n])?r[n]=jr({},r[n],i[n],t):r[n]=i[n]:r[n]=s}return r}function ux(r,...e){return Zt(r)?r(...e):r}function fx(r){return r.reduce((e,{extend:t})=>jr(e,t,(i,n)=>i===void 0?[n]:Array.isArray(i)?[n,...i]:[n,i]),{})}function cx(r){return{...r.reduce((e,t)=>Hs(e,t),{}),extend:fx(r)}}function Jf(r,e){if(Array.isArray(r)&&ke(r[0]))return r.concat(e);if(Array.isArray(e)&&ke(e[0])&&ke(r))return[r,...e];if(Array.isArray(e))return e}function px({extend:r,...e}){return jr(e,r,(t,i)=>!Zt(t)&&!i.some(Zt)?jr({},t,...i,Jf):(n,s)=>jr({},...[t,...i].map(a=>ux(a,n,s)),Jf))}function*dx(r){let e=kt(r);if(e.length===0||(yield e,Array.isArray(r)))return;let t=/^(.*?)\s*\/\s*([^/]+)$/,i=r.match(t);if(i!==null){let[,n,s]=i,a=kt(n);a.alpha=s,yield a}}function hx(r){let e=(t,i)=>{for(let n of dx(t)){let s=0,a=r;for(;a!=null&&s<n.length;)a=a[n[s++]],a=Zt(a)&&(n.alpha===void 0||s<=n.length-1)?a(e,ia):a;if(a!==void 0){if(n.alpha!==void 0){let o=Xt(a);return Je(o,n.alpha,X(o))}return ke(a)?St(a):a}}return i};return Object.assign(e,{theme:e,...ia}),Object.keys(r).reduce((t,i)=>(t[i]=Zt(r[i])?r[i](e,ia):r[i],t),{})}function ec(r){let e=[];return r.forEach(t=>{e=[...e,t];let i=t?.plugins??[];i.length!==0&&i.forEach(n=>{n.__isOptionsFunction&&(n=n()),e=[...e,...ec([n?.config??{}])]})}),e}function mx(r){return[...r].reduceRight((t,i)=>Zt(i)?i({corePlugins:t}):kf(i,t),vf)}function gx(r){return[...r].reduceRight((t,i)=>[...t,...i],[])}function na(r){let e=[...ec(r),{prefix:"",important:!1,separator:":"}];return Pf(Hs({theme:hx(px(cx(e.map(t=>t?.theme??{})))),corePlugins:mx(e.map(t=>t.corePlugins)),plugins:gx(r.map(t=>t?.plugins??[]))},...e))}var ia,tc=P(()=>{u();Gi();xf();Sf();Vs();Ef();Yi();If();Kt();Xi();Fr();Lr();ra();ia={colors:Us,negative(r){return Object.keys(r).filter(e=>r[e]!=="0").reduce((e,t)=>{let i=xt(r[t]);return i!==void 0&&(e[`-${t}`]=i),e},{})},breakpoints(r){return Object.keys(r).filter(e=>typeof r[e]=="string").reduce((e,t)=>({...e,[`screen-${t}`]:r[t]}),{})}}});var rn=x((f3,rc)=>{u();rc.exports={content:[],presets:[],darkMode:"media",theme:{accentColor:({theme:r})=>({...r("colors"),auto:"auto"}),animation:{none:"none",spin:"spin 1s linear infinite",ping:"ping 1s cubic-bezier(0, 0, 0.2, 1) infinite",pulse:"pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",bounce:"bounce 1s infinite"},aria:{busy:'busy="true"',checked:'checked="true"',disabled:'disabled="true"',expanded:'expanded="true"',hidden:'hidden="true"',pressed:'pressed="true"',readonly:'readonly="true"',required:'required="true"',selected:'selected="true"'},aspectRatio:{auto:"auto",square:"1 / 1",video:"16 / 9"},backdropBlur:({theme:r})=>r("blur"),backdropBrightness:({theme:r})=>r("brightness"),backdropContrast:({theme:r})=>r("contrast"),backdropGrayscale:({theme:r})=>r("grayscale"),backdropHueRotate:({theme:r})=>r("hueRotate"),backdropInvert:({theme:r})=>r("invert"),backdropOpacity:({theme:r})=>r("opacity"),backdropSaturate:({theme:r})=>r("saturate"),backdropSepia:({theme:r})=>r("sepia"),backgroundColor:({theme:r})=>r("colors"),backgroundImage:{none:"none","gradient-to-t":"linear-gradient(to top, var(--tw-gradient-stops))","gradient-to-tr":"linear-gradient(to top right, var(--tw-gradient-stops))","gradient-to-r":"linear-gradient(to right, var(--tw-gradient-stops))","gradient-to-br":"linear-gradient(to bottom right, var(--tw-gradient-stops))","gradient-to-b":"linear-gradient(to bottom, var(--tw-gradient-stops))","gradient-to-bl":"linear-gradient(to bottom left, var(--tw-gradient-stops))","gradient-to-l":"linear-gradient(to left, var(--tw-gradient-stops))","gradient-to-tl":"linear-gradient(to top left, var(--tw-gradient-stops))"},backgroundOpacity:({theme:r})=>r("opacity"),backgroundPosition:{bottom:"bottom",center:"center",left:"left","left-bottom":"left bottom","left-top":"left top",right:"right","right-bottom":"right bottom","right-top":"right top",top:"top"},backgroundSize:{auto:"auto",cover:"cover",contain:"contain"},blur:{0:"0",none:"",sm:"4px",DEFAULT:"8px",md:"12px",lg:"16px",xl:"24px","2xl":"40px","3xl":"64px"},borderColor:({theme:r})=>({...r("colors"),DEFAULT:r("colors.gray.200","currentColor")}),borderOpacity:({theme:r})=>r("opacity"),borderRadius:{none:"0px",sm:"0.125rem",DEFAULT:"0.25rem",md:"0.375rem",lg:"0.5rem",xl:"0.75rem","2xl":"1rem","3xl":"1.5rem",full:"9999px"},borderSpacing:({theme:r})=>({...r("spacing")}),borderWidth:{DEFAULT:"1px",0:"0px",2:"2px",4:"4px",8:"8px"},boxShadow:{sm:"0 1px 2px 0 rgb(0 0 0 / 0.05)",DEFAULT:"0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",md:"0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",lg:"0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",xl:"0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)","2xl":"0 25px 50px -12px rgb(0 0 0 / 0.25)",inner:"inset 0 2px 4px 0 rgb(0 0 0 / 0.05)",none:"none"},boxShadowColor:({theme:r})=>r("colors"),brightness:{0:"0",50:".5",75:".75",90:".9",95:".95",100:"1",105:"1.05",110:"1.1",125:"1.25",150:"1.5",200:"2"},caretColor:({theme:r})=>r("colors"),colors:({colors:r})=>({inherit:r.inherit,current:r.current,transparent:r.transparent,black:r.black,white:r.white,slate:r.slate,gray:r.gray,zinc:r.zinc,neutral:r.neutral,stone:r.stone,red:r.red,orange:r.orange,amber:r.amber,yellow:r.yellow,lime:r.lime,green:r.green,emerald:r.emerald,teal:r.teal,cyan:r.cyan,sky:r.sky,blue:r.blue,indigo:r.indigo,violet:r.violet,purple:r.purple,fuchsia:r.fuchsia,pink:r.pink,rose:r.rose}),columns:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12","3xs":"16rem","2xs":"18rem",xs:"20rem",sm:"24rem",md:"28rem",lg:"32rem",xl:"36rem","2xl":"42rem","3xl":"48rem","4xl":"56rem","5xl":"64rem","6xl":"72rem","7xl":"80rem"},container:{},content:{none:"none"},contrast:{0:"0",50:".5",75:".75",100:"1",125:"1.25",150:"1.5",200:"2"},cursor:{auto:"auto",default:"default",pointer:"pointer",wait:"wait",text:"text",move:"move",help:"help","not-allowed":"not-allowed",none:"none","context-menu":"context-menu",progress:"progress",cell:"cell",crosshair:"crosshair","vertical-text":"vertical-text",alias:"alias",copy:"copy","no-drop":"no-drop",grab:"grab",grabbing:"grabbing","all-scroll":"all-scroll","col-resize":"col-resize","row-resize":"row-resize","n-resize":"n-resize","e-resize":"e-resize","s-resize":"s-resize","w-resize":"w-resize","ne-resize":"ne-resize","nw-resize":"nw-resize","se-resize":"se-resize","sw-resize":"sw-resize","ew-resize":"ew-resize","ns-resize":"ns-resize","nesw-resize":"nesw-resize","nwse-resize":"nwse-resize","zoom-in":"zoom-in","zoom-out":"zoom-out"},divideColor:({theme:r})=>r("borderColor"),divideOpacity:({theme:r})=>r("borderOpacity"),divideWidth:({theme:r})=>r("borderWidth"),dropShadow:{sm:"0 1px 1px rgb(0 0 0 / 0.05)",DEFAULT:["0 1px 2px rgb(0 0 0 / 0.1)","0 1px 1px rgb(0 0 0 / 0.06)"],md:["0 4px 3px rgb(0 0 0 / 0.07)","0 2px 2px rgb(0 0 0 / 0.06)"],lg:["0 10px 8px rgb(0 0 0 / 0.04)","0 4px 3px rgb(0 0 0 / 0.1)"],xl:["0 20px 13px rgb(0 0 0 / 0.03)","0 8px 5px rgb(0 0 0 / 0.08)"],"2xl":"0 25px 25px rgb(0 0 0 / 0.15)",none:"0 0 #0000"},fill:({theme:r})=>({none:"none",...r("colors")}),flex:{1:"1 1 0%",auto:"1 1 auto",initial:"0 1 auto",none:"none"},flexBasis:({theme:r})=>({auto:"auto",...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%","1/12":"8.333333%","2/12":"16.666667%","3/12":"25%","4/12":"33.333333%","5/12":"41.666667%","6/12":"50%","7/12":"58.333333%","8/12":"66.666667%","9/12":"75%","10/12":"83.333333%","11/12":"91.666667%",full:"100%"}),flexGrow:{0:"0",DEFAULT:"1"},flexShrink:{0:"0",DEFAULT:"1"},fontFamily:{sans:["ui-sans-serif","system-ui","sans-serif",'"Apple Color Emoji"','"Segoe UI Emoji"','"Segoe UI Symbol"','"Noto Color Emoji"'],serif:["ui-serif","Georgia","Cambria",'"Times New Roman"',"Times","serif"],mono:["ui-monospace","SFMono-Regular","Menlo","Monaco","Consolas",'"Liberation Mono"','"Courier New"',"monospace"]},fontSize:{xs:["0.75rem",{lineHeight:"1rem"}],sm:["0.875rem",{lineHeight:"1.25rem"}],base:["1rem",{lineHeight:"1.5rem"}],lg:["1.125rem",{lineHeight:"1.75rem"}],xl:["1.25rem",{lineHeight:"1.75rem"}],"2xl":["1.5rem",{lineHeight:"2rem"}],"3xl":["1.875rem",{lineHeight:"2.25rem"}],"4xl":["2.25rem",{lineHeight:"2.5rem"}],"5xl":["3rem",{lineHeight:"1"}],"6xl":["3.75rem",{lineHeight:"1"}],"7xl":["4.5rem",{lineHeight:"1"}],"8xl":["6rem",{lineHeight:"1"}],"9xl":["8rem",{lineHeight:"1"}]},fontWeight:{thin:"100",extralight:"200",light:"300",normal:"400",medium:"500",semibold:"600",bold:"700",extrabold:"800",black:"900"},gap:({theme:r})=>r("spacing"),gradientColorStops:({theme:r})=>r("colors"),gradientColorStopPositions:{"0%":"0%","5%":"5%","10%":"10%","15%":"15%","20%":"20%","25%":"25%","30%":"30%","35%":"35%","40%":"40%","45%":"45%","50%":"50%","55%":"55%","60%":"60%","65%":"65%","70%":"70%","75%":"75%","80%":"80%","85%":"85%","90%":"90%","95%":"95%","100%":"100%"},grayscale:{0:"0",DEFAULT:"100%"},gridAutoColumns:{auto:"auto",min:"min-content",max:"max-content",fr:"minmax(0, 1fr)"},gridAutoRows:{auto:"auto",min:"min-content",max:"max-content",fr:"minmax(0, 1fr)"},gridColumn:{auto:"auto","span-1":"span 1 / span 1","span-2":"span 2 / span 2","span-3":"span 3 / span 3","span-4":"span 4 / span 4","span-5":"span 5 / span 5","span-6":"span 6 / span 6","span-7":"span 7 / span 7","span-8":"span 8 / span 8","span-9":"span 9 / span 9","span-10":"span 10 / span 10","span-11":"span 11 / span 11","span-12":"span 12 / span 12","span-full":"1 / -1"},gridColumnEnd:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridColumnStart:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridRow:{auto:"auto","span-1":"span 1 / span 1","span-2":"span 2 / span 2","span-3":"span 3 / span 3","span-4":"span 4 / span 4","span-5":"span 5 / span 5","span-6":"span 6 / span 6","span-7":"span 7 / span 7","span-8":"span 8 / span 8","span-9":"span 9 / span 9","span-10":"span 10 / span 10","span-11":"span 11 / span 11","span-12":"span 12 / span 12","span-full":"1 / -1"},gridRowEnd:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridRowStart:{auto:"auto",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12",13:"13"},gridTemplateColumns:{none:"none",subgrid:"subgrid",1:"repeat(1, minmax(0, 1fr))",2:"repeat(2, minmax(0, 1fr))",3:"repeat(3, minmax(0, 1fr))",4:"repeat(4, minmax(0, 1fr))",5:"repeat(5, minmax(0, 1fr))",6:"repeat(6, minmax(0, 1fr))",7:"repeat(7, minmax(0, 1fr))",8:"repeat(8, minmax(0, 1fr))",9:"repeat(9, minmax(0, 1fr))",10:"repeat(10, minmax(0, 1fr))",11:"repeat(11, minmax(0, 1fr))",12:"repeat(12, minmax(0, 1fr))"},gridTemplateRows:{none:"none",subgrid:"subgrid",1:"repeat(1, minmax(0, 1fr))",2:"repeat(2, minmax(0, 1fr))",3:"repeat(3, minmax(0, 1fr))",4:"repeat(4, minmax(0, 1fr))",5:"repeat(5, minmax(0, 1fr))",6:"repeat(6, minmax(0, 1fr))",7:"repeat(7, minmax(0, 1fr))",8:"repeat(8, minmax(0, 1fr))",9:"repeat(9, minmax(0, 1fr))",10:"repeat(10, minmax(0, 1fr))",11:"repeat(11, minmax(0, 1fr))",12:"repeat(12, minmax(0, 1fr))"},height:({theme:r})=>({auto:"auto",...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%",full:"100%",screen:"100vh",svh:"100svh",lvh:"100lvh",dvh:"100dvh",min:"min-content",max:"max-content",fit:"fit-content"}),hueRotate:{0:"0deg",15:"15deg",30:"30deg",60:"60deg",90:"90deg",180:"180deg"},inset:({theme:r})=>({auto:"auto",...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%",full:"100%"}),invert:{0:"0",DEFAULT:"100%"},keyframes:{spin:{to:{transform:"rotate(360deg)"}},ping:{"75%, 100%":{transform:"scale(2)",opacity:"0"}},pulse:{"50%":{opacity:".5"}},bounce:{"0%, 100%":{transform:"translateY(-25%)",animationTimingFunction:"cubic-bezier(0.8,0,1,1)"},"50%":{transform:"none",animationTimingFunction:"cubic-bezier(0,0,0.2,1)"}}},letterSpacing:{tighter:"-0.05em",tight:"-0.025em",normal:"0em",wide:"0.025em",wider:"0.05em",widest:"0.1em"},lineHeight:{none:"1",tight:"1.25",snug:"1.375",normal:"1.5",relaxed:"1.625",loose:"2",3:".75rem",4:"1rem",5:"1.25rem",6:"1.5rem",7:"1.75rem",8:"2rem",9:"2.25rem",10:"2.5rem"},listStyleType:{none:"none",disc:"disc",decimal:"decimal"},listStyleImage:{none:"none"},margin:({theme:r})=>({auto:"auto",...r("spacing")}),lineClamp:{1:"1",2:"2",3:"3",4:"4",5:"5",6:"6"},maxHeight:({theme:r})=>({...r("spacing"),none:"none",full:"100%",screen:"100vh",svh:"100svh",lvh:"100lvh",dvh:"100dvh",min:"min-content",max:"max-content",fit:"fit-content"}),maxWidth:({theme:r,breakpoints:e})=>({...r("spacing"),none:"none",xs:"20rem",sm:"24rem",md:"28rem",lg:"32rem",xl:"36rem","2xl":"42rem","3xl":"48rem","4xl":"56rem","5xl":"64rem","6xl":"72rem","7xl":"80rem",full:"100%",min:"min-content",max:"max-content",fit:"fit-content",prose:"65ch",...e(r("screens"))}),minHeight:({theme:r})=>({...r("spacing"),full:"100%",screen:"100vh",svh:"100svh",lvh:"100lvh",dvh:"100dvh",min:"min-content",max:"max-content",fit:"fit-content"}),minWidth:({theme:r})=>({...r("spacing"),full:"100%",min:"min-content",max:"max-content",fit:"fit-content"}),objectPosition:{bottom:"bottom",center:"center",left:"left","left-bottom":"left bottom","left-top":"left top",right:"right","right-bottom":"right bottom","right-top":"right top",top:"top"},opacity:{0:"0",5:"0.05",10:"0.1",15:"0.15",20:"0.2",25:"0.25",30:"0.3",35:"0.35",40:"0.4",45:"0.45",50:"0.5",55:"0.55",60:"0.6",65:"0.65",70:"0.7",75:"0.75",80:"0.8",85:"0.85",90:"0.9",95:"0.95",100:"1"},order:{first:"-9999",last:"9999",none:"0",1:"1",2:"2",3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"11",12:"12"},outlineColor:({theme:r})=>r("colors"),outlineOffset:{0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},outlineWidth:{0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},padding:({theme:r})=>r("spacing"),placeholderColor:({theme:r})=>r("colors"),placeholderOpacity:({theme:r})=>r("opacity"),ringColor:({theme:r})=>({DEFAULT:r("colors.blue.500","#3b82f6"),...r("colors")}),ringOffsetColor:({theme:r})=>r("colors"),ringOffsetWidth:{0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},ringOpacity:({theme:r})=>({DEFAULT:"0.5",...r("opacity")}),ringWidth:{DEFAULT:"3px",0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},rotate:{0:"0deg",1:"1deg",2:"2deg",3:"3deg",6:"6deg",12:"12deg",45:"45deg",90:"90deg",180:"180deg"},saturate:{0:"0",50:".5",100:"1",150:"1.5",200:"2"},scale:{0:"0",50:".5",75:".75",90:".9",95:".95",100:"1",105:"1.05",110:"1.1",125:"1.25",150:"1.5"},screens:{sm:"640px",md:"768px",lg:"1024px",xl:"1280px","2xl":"1536px"},scrollMargin:({theme:r})=>({...r("spacing")}),scrollPadding:({theme:r})=>r("spacing"),sepia:{0:"0",DEFAULT:"100%"},skew:{0:"0deg",1:"1deg",2:"2deg",3:"3deg",6:"6deg",12:"12deg"},space:({theme:r})=>({...r("spacing")}),spacing:{px:"1px",0:"0px",.5:"0.125rem",1:"0.25rem",1.5:"0.375rem",2:"0.5rem",2.5:"0.625rem",3:"0.75rem",3.5:"0.875rem",4:"1rem",5:"1.25rem",6:"1.5rem",7:"1.75rem",8:"2rem",9:"2.25rem",10:"2.5rem",11:"2.75rem",12:"3rem",14:"3.5rem",16:"4rem",20:"5rem",24:"6rem",28:"7rem",32:"8rem",36:"9rem",40:"10rem",44:"11rem",48:"12rem",52:"13rem",56:"14rem",60:"15rem",64:"16rem",72:"18rem",80:"20rem",96:"24rem"},stroke:({theme:r})=>({none:"none",...r("colors")}),strokeWidth:{0:"0",1:"1",2:"2"},supports:{},data:{},textColor:({theme:r})=>r("colors"),textDecorationColor:({theme:r})=>r("colors"),textDecorationThickness:{auto:"auto","from-font":"from-font",0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},textIndent:({theme:r})=>({...r("spacing")}),textOpacity:({theme:r})=>r("opacity"),textUnderlineOffset:{auto:"auto",0:"0px",1:"1px",2:"2px",4:"4px",8:"8px"},transformOrigin:{center:"center",top:"top","top-right":"top right",right:"right","bottom-right":"bottom right",bottom:"bottom","bottom-left":"bottom left",left:"left","top-left":"top left"},transitionDelay:{0:"0s",75:"75ms",100:"100ms",150:"150ms",200:"200ms",300:"300ms",500:"500ms",700:"700ms",1e3:"1000ms"},transitionDuration:{DEFAULT:"150ms",0:"0s",75:"75ms",100:"100ms",150:"150ms",200:"200ms",300:"300ms",500:"500ms",700:"700ms",1e3:"1000ms"},transitionProperty:{none:"none",all:"all",DEFAULT:"color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter",colors:"color, background-color, border-color, text-decoration-color, fill, stroke",opacity:"opacity",shadow:"box-shadow",transform:"transform"},transitionTimingFunction:{DEFAULT:"cubic-bezier(0.4, 0, 0.2, 1)",linear:"linear",in:"cubic-bezier(0.4, 0, 1, 1)",out:"cubic-bezier(0, 0, 0.2, 1)","in-out":"cubic-bezier(0.4, 0, 0.2, 1)"},translate:({theme:r})=>({...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%",full:"100%"}),size:({theme:r})=>({auto:"auto",...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%","1/12":"8.333333%","2/12":"16.666667%","3/12":"25%","4/12":"33.333333%","5/12":"41.666667%","6/12":"50%","7/12":"58.333333%","8/12":"66.666667%","9/12":"75%","10/12":"83.333333%","11/12":"91.666667%",full:"100%",min:"min-content",max:"max-content",fit:"fit-content"}),width:({theme:r})=>({auto:"auto",...r("spacing"),"1/2":"50%","1/3":"33.333333%","2/3":"66.666667%","1/4":"25%","2/4":"50%","3/4":"75%","1/5":"20%","2/5":"40%","3/5":"60%","4/5":"80%","1/6":"16.666667%","2/6":"33.333333%","3/6":"50%","4/6":"66.666667%","5/6":"83.333333%","1/12":"8.333333%","2/12":"16.666667%","3/12":"25%","4/12":"33.333333%","5/12":"41.666667%","6/12":"50%","7/12":"58.333333%","8/12":"66.666667%","9/12":"75%","10/12":"83.333333%","11/12":"91.666667%",full:"100%",screen:"100vw",svw:"100svw",lvw:"100lvw",dvw:"100dvw",min:"min-content",max:"max-content",fit:"fit-content"}),willChange:{auto:"auto",scroll:"scroll-position",contents:"contents",transform:"transform"},zIndex:{auto:"auto",0:"0",10:"10",20:"20",30:"30",40:"40",50:"50"}},plugins:[]}});function nn(r){let e=(r?.presets??[ic.default]).slice().reverse().flatMap(n=>nn(n instanceof Function?n():n)),t={respectDefaultRingColorOpacity:{theme:{ringColor:({theme:n})=>({DEFAULT:"#3b82f67f",...n("colors")})}},disableColorOpacityUtilitiesByDefault:{corePlugins:{backgroundOpacity:!1,borderOpacity:!1,divideOpacity:!1,placeholderOpacity:!1,ringOpacity:!1,textOpacity:!1}}},i=Object.keys(t).filter(n=>we(r,n)).map(n=>t[n]);return[r,...i,...e]}var ic,nc=P(()=>{u();ic=pe(rn());ct()});var sc={};Ge(sc,{default:()=>zr});function zr(...r){let[,...e]=nn(r[0]);return na([...r,...e])}var sa=P(()=>{u();tc();nc()});var Ur={};Ge(Ur,{default:()=>me});var me,et=P(()=>{u();me={resolve:r=>r,extname:r=>"."+r.split(".").pop()}});function sn(r){return typeof r=="object"&&r!==null}function bx(r){return Object.keys(r).length===0}function ac(r){return typeof r=="string"||r instanceof String}function aa(r){return sn(r)&&r.config===void 0&&!bx(r)?null:sn(r)&&r.config!==void 0&&ac(r.config)?me.resolve(r.config):sn(r)&&r.config!==void 0&&sn(r.config)?null:ac(r)?me.resolve(r):wx()}function wx(){for(let r of yx)try{let e=me.resolve(r);return be.accessSync(e),e}catch(e){}return null}var yx,oc=P(()=>{u();ft();et();yx=["./tailwind.config.js","./tailwind.config.cjs","./tailwind.config.mjs","./tailwind.config.ts","./tailwind.config.cts","./tailwind.config.mts"]});var lc={};Ge(lc,{default:()=>oa});var oa,la=P(()=>{u();oa={parse:r=>({href:r})}});var ua=x(()=>{u()});var an=x((v3,cc)=>{u();"use strict";var uc=(Qi(),Af),fc=ua(),Jt=class extends Error{constructor(e,t,i,n,s,a){super(e);this.name="CssSyntaxError",this.reason=e,s&&(this.file=s),n&&(this.source=n),a&&(this.plugin=a),typeof t!="undefined"&&typeof i!="undefined"&&(typeof t=="number"?(this.line=t,this.column=i):(this.line=t.line,this.column=t.column,this.endLine=i.line,this.endColumn=i.column)),this.setMessage(),Error.captureStackTrace&&Error.captureStackTrace(this,Jt)}setMessage(){this.message=this.plugin?this.plugin+": ":"",this.message+=this.file?this.file:"<css input>",typeof this.line!="undefined"&&(this.message+=":"+this.line+":"+this.column),this.message+=": "+this.reason}showSourceCode(e){if(!this.source)return"";let t=this.source;e==null&&(e=uc.isColorSupported);let i=f=>f,n=f=>f,s=f=>f;if(e){let{bold:f,gray:d,red:p}=uc.createColors(!0);n=h=>f(p(h)),i=h=>d(h),fc&&(s=h=>fc(h))}let a=t.split(/\r?\n/),o=Math.max(this.line-3,0),l=Math.min(this.line+2,a.length),c=String(l).length;return a.slice(o,l).map((f,d)=>{let p=o+1+d,h=" "+(" "+p).slice(-c)+" | ";if(p===this.line){if(f.length>160){let v=20,y=Math.max(0,this.column-v),w=Math.max(this.column+v,this.endColumn+v),k=f.slice(y,w),S=i(h.replace(/\d/g," "))+f.slice(0,Math.min(this.column-1,v-1)).replace(/[^\t]/g," ");return n(">")+i(h)+s(k)+`
 
@@ -210,7 +210,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   ::-webkit-scrollbar-track{background:transparent}
 
-  .dark ::-webkit-scrollbar-thumb{background:#475569}
+  .dark ::-webkit-scrollbar-thumb{background:#3f3f3f}
 
   body{ -webkit-tap-highlight-color: transparent; }
 
@@ -218,21 +218,61 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
+
+  /* ===== iCar 风格移动 App 布局 ===== */
+  .app-shell{ padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .bottom-tabs{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    display:grid !important; grid-template-columns:repeat(2,1fr);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background:color-mix(in srgb, var(--tab-bg,#fff) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-top:1px solid var(--tab-line,#e5e7eb);
+  }
+  .dark .bottom-tabs{ --tab-bg:#111111; --tab-line:#2b2b2b; }
+  .bottom-tabs button{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; height:58px; font-size:11px; font-weight:500; color:#8a8a8a;
+    transition:color .15s;
+  }
+  .bottom-tabs button.active{ color:#4f46e5; }
+  .dark .bottom-tabs button.active{ color:#818cf8; }
+  .bottom-tabs button svg{ width:22px; height:22px; }
+  .mobile-only{ }
+  @media(max-width:767px){ .mobile-hide{ display:none !important; } }
+  .desktop-only{ display:none !important; }
+  .top-actions{ display:none !important; }
+  #app > footer{ display:none !important; }
+  body{ overflow-x:hidden; }
+  @media(min-width:768px){
+    .top-actions{ display:flex !important; }
+    #app > footer{ display:block !important; }
+    .mobile-only{ display:none !important; }
+    .desktop-only{ display:block !important; }
+    .app-shell{ padding-bottom:16px; }
+  }
+  .fade-in{animation:fade .25s ease-out}
+  .app-back{
+    display:flex; align-items:center; gap:6px; margin-bottom:12px;
+    padding:8px 0; font-size:13px; color:#4f46e5; cursor:pointer;
+  }
+  .dark .app-back{ color:#818cf8; }
+  @media(min-width:768px){ .app-back{ display:none; } }
 </style>
 
 </head>
 
-<body data-page-node-id="jZCxceYD2KCF8GtxJy7qBN" class="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+<body data-page-node-id="jZCxceYD2KCF8GtxJy7qBN" class="min-h-screen bg-slate-50 text-slate-800 dark:bg-neutral-950 dark:text-neutral-100 transition-colors duration-200">
 
 
 
-<div data-page-node-id="qOksAG4uavCsGxexkTGPJc" id="app" class="mx-auto max-w-[1600px] px-3 sm:px-5 lg:px-8 pb-16">
+<div data-page-node-id="qOksAG4uavCsGxexkTGPJc" id="app" class="app-shell mx-auto max-w-[1600px] px-3 sm:px-5 lg:px-8">
 
 
 
   <!-- 顶栏 -->
 
-  <header data-page-node-id="lv3tfBg7QuoWllvLcOJflj" class="sticky top-0 z-30 -mx-3 sm:-mx-5 lg:-mx-8 mb-5 border-b border-slate-200/80 bg-slate-50/90 px-3 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90 sm:px-5 lg:px-8">
+  <header data-page-node-id="lv3tfBg7QuoWllvLcOJflj" class="sticky top-0 z-30 -mx-3 sm:-mx-5 lg:-mx-8 mb-5 border-b border-slate-200/80 bg-slate-50/90 px-3 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/90 sm:px-5 lg:px-8">
 
     <div data-page-node-id="CQ6IavIutEDsRKJ2R9MOoD" class="flex flex-wrap items-center gap-3">
 
@@ -240,15 +280,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
         <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-neutral-900 via-black to-neutral-900 text-[#E8C36A] shadow-lg shadow-black/30 ring-1 ring-[#C9A227]/70">
 
-          <svg class="h-6 w-8" viewBox="0 0 194 124" fill="currentColor" aria-hidden="true"><path d="M72 0h5v1h-5zM71 1h7v1h-7zM71 2h8v1h-8zM70 3h10v1h-10zM69 4h14v1h-14zM69 5h25v1h-25zM68 6h27v1h-27zM69 7h27v2h-27zM70 9h26v1h-26zM70 10h25v1h-25zM71 11h23v1h-23zM72 12h7v1h-7zM60 13h4v1h-4zM73 13h3v1h-3zM59 14h6v1h-6zM58 15h8v1h-8zM57 16h10v1h-10zM56 17h12v1h-12zM55 18h14v1h-14zM54 19h16v1h-16zM53 20h17v1h-17zM52 21h19v1h-19zM51 22h21v1h-21zM50 23h22v1h-22zM49 24h24v1h-24zM48 25h25v1h-25zM47 26h27v1h-27zM46 27h28v1h-28zM45 28h29v1h-29zM44 29h31v1h-31zM119 30h74v1h-74zM43 30h32v2h-32zM115 31h79v1h-79zM42 32h33v1h-33zM113 32h75v1h-75zM41 33h34v1h-34zM112 33h70v1h-70zM111 34h66v1h-66zM40 34h35v2h-35zM110 35h63v1h-63zM109 36h61v1h-61zM39 36h36v2h-36zM108 37h58v1h-58zM108 38h55v1h-55zM38 38h37v2h-37zM108 39h52v1h-52zM186 39h7v1h-7zM107 40h51v1h-51zM181 40h12v1h-12zM37 40h38v2h-38zM107 41h48v1h-48zM177 41h15v1h-15zM107 42h46v1h-46zM173 42h19v1h-19zM37 42h37v2h-37zM107 43h44v1h-44zM169 43h23v1h-23zM36 44h38v1h-38zM107 44h42v1h-42zM166 44h25v1h-25zM107 45h39v1h-39zM164 45h27v1h-27zM107 46h38v1h-38zM161 46h29v1h-29zM107 47h36v1h-36zM158 47h32v1h-32zM36 45h37v4h-37zM108 48h33v1h-33zM156 48h33v1h-33zM108 49h31v1h-31zM154 49h35v1h-35zM36 49h36v2h-36zM27 50h2v1h-2zM108 50h30v1h-30zM151 50h37v1h-37zM25 51h5v1h-5zM37 51h35v1h-35zM109 51h27v1h-27zM149 51h38v1h-38zM23 52h7v1h-7zM109 52h25v1h-25zM147 52h40v1h-40zM21 53h10v1h-10zM109 53h24v1h-24zM145 53h41v1h-41zM37 52h34v3h-34zM20 54h11v1h-11zM110 54h21v1h-21zM144 54h41v1h-41zM18 55h14v1h-14zM110 55h20v1h-20zM142 55h42v1h-42zM38 55h32v2h-32zM17 56h15v1h-15zM111 56h18v1h-18zM140 56h43v1h-43zM16 57h16v1h-16zM112 57h15v1h-15zM139 57h43v1h-43zM39 57h30v2h-30zM15 58h18v1h-18zM112 58h14v1h-14zM137 58h44v1h-44zM14 59h19v1h-19zM40 59h29v1h-29zM113 59h12v1h-12zM136 59h44v1h-44zM40 60h28v1h-28zM113 60h10v1h-10zM134 60h45v1h-45zM13 60h20v2h-20zM114 61h8v1h-8zM133 61h45v1h-45zM41 61h27v2h-27zM12 62h21v1h-21zM114 62h7v1h-7zM131 62h46v1h-46zM12 63h12v1h-12zM26 63h7v1h-7zM115 63h4v1h-4zM130 63h46v1h-46zM42 63h26v2h-26zM11 64h9v1h-9zM115 64h3v1h-3zM129 64h46v1h-46zM11 65h6v1h-6zM43 65h25v1h-25zM127 65h47v1h-47zM10 66h5v1h-5zM126 66h47v1h-47zM44 66h24v2h-24zM10 67h3v1h-3zM125 67h47v1h-47zM10 68h1v1h-1zM124 68h47v1h-47zM45 68h23v2h-23zM21 69h13v1h-13zM123 69h47v1h-47zM18 70h19v1h-19zM121 70h48v1h-48zM46 70h23v2h-23zM16 71h22v1h-22zM120 71h48v1h-48zM14 72h25v1h-25zM47 72h22v1h-22zM119 72h48v1h-48zM177 72h4v1h-4zM12 73h28v1h-28zM47 73h23v1h-23zM118 73h48v1h-48zM175 73h7v1h-7zM11 74h29v1h-29zM48 74h22v1h-22zM117 74h48v1h-48zM174 74h10v1h-10zM10 75h31v1h-31zM48 75h23v1h-23zM116 75h48v1h-48zM174 75h11v1h-11zM9 76h32v1h-32zM49 76h22v1h-22zM115 76h48v1h-48zM173 76h13v1h-13zM8 77h34v1h-34zM49 77h23v1h-23zM114 77h48v1h-48zM172 77h15v1h-15zM7 78h35v1h-35zM50 78h22v1h-22zM113 78h48v1h-48zM172 78h16v1h-16zM6 79h17v1h-17zM31 79h12v1h-12zM51 79h22v1h-22zM112 79h47v1h-47zM172 79h17v1h-17zM5 80h15v1h-15zM51 80h23v1h-23zM111 80h47v1h-47zM174 80h15v1h-15zM32 80h12v2h-12zM4 81h15v1h-15zM52 81h22v1h-22zM110 81h47v1h-47zM175 81h15v1h-15zM4 82h13v1h-13zM31 82h14v1h-14zM52 82h23v1h-23zM109 82h47v1h-47zM177 82h14v1h-14zM3 83h13v1h-13zM30 83h15v1h-15zM53 83h23v1h-23zM108 83h47v1h-47zM178 83h13v1h-13zM3 84h12v1h-12zM30 84h9v1h-9zM40 84h6v1h-6zM53 84h24v1h-24zM107 84h47v1h-47zM179 84h13v1h-13zM2 85h12v1h-12zM41 85h5v1h-5zM54 85h24v1h-24zM105 85h48v1h-48zM180 85h12v1h-12zM29 85h9v2h-9zM41 86h6v1h-6zM54 86h25v1h-25zM105 86h47v1h-47zM181 86h12v1h-12zM2 86h11v2h-11zM28 87h9v1h-9zM42 87h5v1h-5zM55 87h25v1h-25zM104 87h47v1h-47zM182 87h11v2h-11zM28 88h8v1h-8zM55 88h27v1h-27zM103 88h47v1h-47zM1 88h11v2h-11zM43 88h5v2h-5zM27 89h9v1h-9zM56 89h28v1h-28zM101 89h48v1h-48zM183 89h10v1h-10zM27 90h8v1h-8zM56 90h31v1h-31zM99 90h49v1h-49zM183 90h11v1h-11zM44 90h5v2h-5zM26 91h9v1h-9zM57 91h90v1h-90zM1 90h10v3h-10zM26 92h8v1h-8zM57 92h89v1h-89zM45 92h5v2h-5zM25 93h9v1h-9zM58 93h87v1h-87zM24 94h9v1h-9zM45 94h6v1h-6zM58 94h85v1h-85zM59 95h83v1h-83zM24 95h8v2h-8zM45 95h7v2h-7zM60 96h81v1h-81zM24 97h7v1h-7zM60 97h80v1h-80zM45 97h8v2h-8zM25 98h6v1h-6zM61 98h78v1h-78zM0 93h10v7h-10zM26 99h4v1h-4zM61 99h77v1h-77zM148 99h1v1h-1zM45 99h9v2h-9zM62 100h75v1h-75zM147 100h3v1h-3zM184 91h10v11h-10zM62 101h74v1h-74zM146 101h4v1h-4zM1 100h10v3h-10zM63 102h72v1h-72zM145 102h6v1h-6zM183 102h11v1h-11zM44 101h10v3h-10zM1 103h11v1h-11zM63 103h71v1h-71zM144 103h7v1h-7zM183 103h10v1h-10zM2 104h10v1h-10zM64 104h69v1h-69zM143 104h9v1h-9zM43 104h11v2h-11zM182 104h11v2h-11zM66 105h65v1h-65zM142 105h10v1h-10zM2 105h11v2h-11zM42 106h11v1h-11zM142 106h11v1h-11zM181 106h11v1h-11zM3 107h11v1h-11zM41 107h12v1h-12zM142 107h12v1h-12zM180 107h12v1h-12zM3 108h12v1h-12zM40 108h12v1h-12zM142 108h13v1h-13zM179 108h13v1h-13zM4 109h12v1h-12zM39 109h13v1h-13zM142 109h14v1h-14zM178 109h13v1h-13zM4 110h13v1h-13zM38 110h13v1h-13zM143 110h14v1h-14zM177 110h13v1h-13zM5 111h14v1h-14zM36 111h15v1h-15zM143 111h15v1h-15zM175 111h15v1h-15zM5 112h16v1h-16zM34 112h16v1h-16zM144 112h16v1h-16zM173 112h16v1h-16zM6 113h18v1h-18zM31 113h18v1h-18zM145 113h18v1h-18zM169 113h19v1h-19zM7 114h41v1h-41zM146 114h42v1h-42zM8 115h39v1h-39zM147 115h40v1h-40zM9 116h37v1h-37zM148 116h37v1h-37zM10 117h35v1h-35zM149 117h35v1h-35zM11 118h33v1h-33zM150 118h33v1h-33zM13 119h29v1h-29zM152 119h30v1h-30zM14 120h27v1h-27zM153 120h27v1h-27zM16 121h23v1h-23zM155 121h23v1h-23zM19 122h17v1h-17zM158 122h17v1h-17zM22 123h11v1h-11zM162 123h9v1h-9z"/></svg>
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke-width="1.3"><circle cx="5.8" cy="17.2" r="2.9"/><path d="M2.8 15.2C3.1 12.6 4.8 11.3 6.6 11.3c1.2 0 2.1.4 2.7 1"/><path d="M9.4 7.6 6.9 12.5"/><path d="M9.4 5.4v8.6c0 1.5.6 2.3 2 2.3h2.4"/><path d="M8 6.7h3.2"/><path d="M9.4 5.4v-1.1h1"/><rect x="13.8" y="9.3" width="4.8" height="2" rx="1"/><path d="M14 16.3v-2.6a.6.6 0 0 1 .6-.6h2.2a3.2 3.2 0 0 1 3.2 3.2h-1.8"/><path d="M16.4 16.3a2.4 2.4 0 0 0 4.8 0"/></g></svg>
 
         </div>
 
         <div data-page-node-id="oTjDK8Xq0B4FYh03x2Q5se">
 
-          <h1 data-page-node-id="z6GqW5RWBnDDz3LxRnTD9g" class="text-[15px] font-bold leading-tight sm:text-base">摩托车保养工作台</h1>
+          <h1 data-page-node-id="z6GqW5RWBnDDz3LxRnTD9g" class="text-[15px] font-bold leading-tight sm:text-base">保养日记</h1>
 
-          <p data-page-node-id="GC4OF5vldem8vD9Zu2hy8n" class="text-[10px] text-slate-500 dark:text-slate-400 sm:text-xs">本地存储 · 支持云同步</p>
+          <p data-page-node-id="GC4OF5vldem8vD9Zu2hy8n" class="mobile-hide text-[10px] text-slate-500 dark:text-neutral-400 sm:text-xs">本地存储 · 支持云同步</p>
 
         </div>
 
@@ -256,17 +296,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
 
 
-      <div data-page-node-id="mQC9nAZiQe7TQQ8kRKUPwc" class="ml-auto flex flex-wrap items-center gap-2">
+      <div data-page-node-id="mQC9nAZiQe7TQQ8kRKUPwc" class="ml-auto flex flex-wrap items-center gap-2 top-actions">
 
-        <select data-page-node-id="zDym6VYhrIfJYQ8G3VVUge" id="globalVehicle" onchange="state.scopeVehicle=this.value; renderAll();" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 sm:text-sm"></select>
+        <select data-page-node-id="zDym6VYhrIfJYQ8G3VVUge" id="globalVehicle" onchange="state.scopeVehicle=this.value; renderAll();" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900 sm:text-sm"></select>
 
-        <button data-page-node-id="pR41Ss7kWscOf9bCBV7NYU" onclick="exportBackup()" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 sm:text-sm" title="导出完整备份">
+        <button data-page-node-id="pR41Ss7kWscOf9bCBV7NYU" onclick="exportBackup()" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800 sm:text-sm" title="导出完整备份">
 
           <span data-page-node-id="sWIeeA8CB6AcGPpwMY0u1n" id="icDownload"></span><span data-page-node-id="sxaCjo3nzWiXsuS7jxHALD" class="hidden sm:inline">导出备份</span>
 
         </button>
 
-        <label data-page-node-id="6tQ2jNJ5yH2CYBz7uZPTPj" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 sm:text-sm">
+        <label data-page-node-id="6tQ2jNJ5yH2CYBz7uZPTPj" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800 sm:text-sm">
 
           <span data-page-node-id="licwx7pNG0zGtoXcHLFHEl" id="icUpload"></span><span data-page-node-id="M6Z5B1KOpBhrgK5rgG0rIP" class="hidden sm:inline">导入恢复</span>
 
@@ -274,8 +314,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
         </label>
 
-        <button id="cloudBtn" onclick="openCloudPanel()" class="relative inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-medium hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 sm:text-sm" title="云同步 · 未配置"><span id="icCloud"></span><span class="hidden sm:inline">云同步</span><span id="cloudDot" class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-slate-300"></span></button>
-        <button data-page-node-id="anNNdwOggxCJUdcBMjCfhA" onclick="toggleTheme()" class="grid h-8 w-8 place-items-center rounded-xl border border-slate-300 bg-white hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800" title="切换深浅色">
+        <button id="cloudBtn" onclick="openCloudPanel()" class="relative inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-medium hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800 sm:text-sm" title="云同步 · 未配置"><span id="icCloud"></span><span class="hidden sm:inline">云同步</span><span id="cloudDot" class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-slate-300"></span></button>
+        <button data-page-node-id="anNNdwOggxCJUdcBMjCfhA" onclick="toggleTheme()" class="grid h-8 w-8 place-items-center rounded-xl border border-slate-300 bg-white hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800" title="深浅色">
 
           <span data-page-node-id="waGTkoRwV7NI8UHojTyetF" id="themeIcon"></span>
 
@@ -291,11 +331,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   <!-- 导航 -->
 
-  <nav data-page-node-id="bDSrO0pIMi82aXOEEqnVDf" id="nav" class="mb-5 flex gap-1.5 overflow-x-auto pb-1"></nav>
+  <nav data-page-node-id="bDSrO0pIMi82aXOEEqnVDf" id="nav" class="desktop-only mb-5 flex gap-1.5 overflow-x-auto pb-1"></nav>
+  <!-- 底部两 Tab（手机端） -->
+  <nav id="bottomTabs" class="bottom-tabs mobile-only">
+    <button data-tab="home" onclick="go('home')"><span data-ico="home"></span><span>提醒</span></button>
+    <button data-tab="garage" onclick="go('garage')"><span data-ico="garage"></span><span>车辆</span></button>
+  </nav>
+
 
 
 
   <!-- 各视图 -->
+
+  <!-- ===== iCar 风格 App 视图（手机端） ===== -->
+  <section id="view-home" class="view hidden space-y-4 mobile-only"></section>
+  <section id="view-garage" class="view hidden space-y-4 mobile-only"></section>
+
+
 
   <section data-page-node-id="BRWcZVrWhz7PzB34TrFaZ1" id="view-dash" class="view space-y-5"></section>
 
@@ -313,7 +365,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
 
 
-  <footer data-page-node-id="ZCdNQ2TRQF9bwyAIvz6zLV" class="mt-10 border-t border-slate-200 pt-5 text-center text-xs text-slate-400 dark:border-slate-800">
+  <footer data-page-node-id="ZCdNQ2TRQF9bwyAIvz6zLV" class="mt-10 border-t border-slate-200 pt-5 text-center text-xs text-slate-400 dark:border-neutral-800">
 
     数据保存在本机浏览器 · 配置云同步后可跨设备自动同步 · 建议定期导出 CSV 备份
 
@@ -335,13 +387,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
 const STORE_KEY = 'moto_workbench_v2';
 
-const CARD = 'rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900';
+const CARD = 'rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900';
 
-const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
+const INPUT = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100';
 
 const BTN_P = 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700';
 
-const BTN_G = 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800';
+const BTN_G = 'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800';
 
 const BTN_D = 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-rose-700';
 
@@ -349,9 +401,9 @@ const BTN_D = 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-ros
 
 const SERVICE_TYPES = [
 
-  ['oil','换机油'],['oilFilter','机滤'],['airFilter','空滤'],['spark','火花塞'],
+  ['oil','换机油'],['oilFilter','传动保养'],['airFilter','空滤'],['spark','火花塞'],
 
-  ['tire','轮胎'],['brake','刹车片'],['chain','链条'],['gearOil','齿轮油'],['other','其他保养']
+  ['tire','轮胎'],['brake','刹车片'],['chain','皮带'],['gearOil','齿轮油'],['other','其他保养']
 
 ];
 
@@ -408,7 +460,7 @@ const ICONS = {
 
   chevron:'<path d="m6 9 6 6 6-6"/>',
 
-  motorcycle:'<circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M5.5 17.5 10 8h4l4.5 9.5"/><path d="M10 8h4"/><path d="M14 8l-2.5 9.5"/><path d="M15.5 8 18 5.5h3"/><path d="M9.5 15h5"/>'
+  motorcycle:'<g stroke-width="1.3"><circle cx="5.8" cy="17.2" r="2.9"/><path d="M2.8 15.2C3.1 12.6 4.8 11.3 6.6 11.3c1.2 0 2.1.4 2.7 1"/><path d="M9.4 7.6 6.9 12.5"/><path d="M9.4 5.4v8.6c0 1.5.6 2.3 2 2.3h2.4"/><path d="M8 6.7h3.2"/><path d="M9.4 5.4v-1.1h1"/><rect x="13.8" y="9.3" width="4.8" height="2" rx="1"/><path d="M14 16.3v-2.6a.6.6 0 0 1 .6-.6h2.2a3.2 3.2 0 0 1 3.2 3.2h-1.8"/><path d="M16.4 16.3a2.4 2.4 0 0 0 4.8 0"/></g>'
 
 };
 
@@ -434,13 +486,13 @@ function defaultDB(){
 
       {id:'t_af', name:'空滤检查/更换', key:'airFilter', intervalKm:10000, intervalDays:365, enabled:true, note:'多尘环境建议缩短'},
 
-      {id:'t_chain', name:'传动保养', key:'chain', intervalKm:1000, intervalDays:30, enabled:true, note:'链条清洁与润滑，雨骑后及时补油'},
+      {id:'t_chain', name:'皮带保养', key:'chain', intervalKm:1000, intervalDays:30, enabled:true, note:'皮带清洁与张紧检查，开裂打滑及时更换'},
 
       {id:'t_brake', name:'刹车片检查', key:'brake', intervalKm:20000, intervalDays:365, enabled:true, note:'前刹磨损更快'}
 
     ],
 
-    settings: { theme:'light', warnDays:30, kmWarnRatio:0.8, profileOpen:true }
+    settings: { theme:'light', warnDays:30, kmWarnRatio:0.8, profileOpen:true, qtyUnit:'ml' }
 
   };
 
@@ -476,15 +528,15 @@ function demoDB(){
 
   d.services=[
 
-    svc(v1,'oil','2026-01-15',19800,268,'城东机车养护',{nextRemindOdo:24800,model:'Shell Rimula 10W-40',qty:1.2,note:'常规保养，全合成机油'}),
+    svc(v1,'oil','2026-01-15',19800,268,'城东机车养护',{nextRemindOdo:24800,model:'Shell Rimula 10W-40',qty:1200,note:'常规保养，全合成机油'}),
 
     svc(v1,'oilFilter','2026-01-15',19800,45,'城东机车养护',{partName:'原厂机滤',spec:'Ninja400 专用'}),
 
-    svc(v1,'chain','2026-03-08',21100,55,'DIY',{partName:'链条清洁套装',spec:'干性链条油',note:'清洗后重新润滑'}),
+    svc(v1,'chain','2026-03-08',21100,55,'DIY',{partName:'皮带清洁剂',spec:'干性皮带蜡',note:'清洗后重新润滑'}),
 
     svc(v1,'airFilter','2026-04-18',21900,120,'城东机车养护',{partName:'高流量空滤',spec:'K&N 同款'}),
 
-    svc(v1,'oil','2026-06-22',22800,285,'城东机车养护',{nextRemindOdo:27800,model:'Motul 5100 10W-40',qty:1.2}),
+    svc(v1,'oil','2026-06-22',22800,285,'城东机车养护',{nextRemindOdo:27800,model:'Motul 5100 10W-40',qty:1200}),
 
     svc(v1,'oilFilter','2026-06-22',22800,48,'城东机车养护',{partName:'原厂机滤',spec:'Ninja400 专用'}),
 
@@ -492,9 +544,9 @@ function demoDB(){
 
     svc(v1,'spark','2026-10-12',24200,180,'城东机车养护',{partName:'火花塞',spec:'NGK CR9EIA-9'}),
 
-    svc(v1,'oil','2026-11-26',24680,298,'城东机车养护',{nextRemindOdo:29680,model:'Shell Rimula 10W-40',qty:1.2,note:'附保养凭证照片',photos:[receipt]}),
+    svc(v1,'oil','2026-11-26',24680,298,'城东机车养护',{nextRemindOdo:29680,model:'Shell Rimula 10W-40',qty:1200,note:'附保养凭证照片',photos:[receipt]}),
 
-    svc(v2,'oil','2026-02-20',12100,240,'本田专修',{nextRemindOdo:17100,model:'Honda GN4 10W-30',qty:1.1}),
+    svc(v2,'oil','2026-02-20',12100,240,'本田专修',{nextRemindOdo:17100,model:'Honda GN4 10W-30',qty:1100}),
 
     svc(v2,'oilFilter','2026-02-20',12100,42,'本田专修',{partName:'原厂机滤',spec:'CB400X'}),
 
@@ -502,15 +554,15 @@ function demoDB(){
 
     svc(v2,'tire','2026-07-09',14200,980,'轮胎店铺',{partName:'米其林 Road 5',spec:'前 120/70-17 / 后 160/60-17',note:'前后轮同时更换'}),
 
-    svc(v2,'chain','2026-09-25',15000,60,'DIY',{partName:'链条油',spec:'干性'}),
+    svc(v2,'chain','2026-09-25',15000,60,'DIY',{partName:'皮带蜡',spec:'干性'}),
 
-    svc(v2,'oil','2026-11-02',15600,255,'本田专修',{nextRemindOdo:20600,model:'Honda GN4 10W-30',qty:1.1}),
+    svc(v2,'oil','2026-11-02',15600,255,'本田专修',{nextRemindOdo:20600,model:'Honda GN4 10W-30',qty:1100}),
 
-    svc(v3,'oil','2026-04-02',2400,230,'雅马哈授权店',{model:'Yamalube 10W-40',qty:1.0,note:'首保后第一次自费保养'}),
+    svc(v3,'oil','2026-04-02',2400,230,'雅马哈授权店',{model:'Yamalube 10W-40',qty:1000,note:'首保后第一次自费保养'}),
 
     svc(v3,'oilFilter','2026-04-02',2400,40,'雅马哈授权店',{partName:'原厂机滤',spec:'YZF-R3'}),
 
-    svc(v3,'chain','2026-08-18',4100,50,'DIY',{partName:'链条油',spec:'湿性'}),
+    svc(v3,'chain','2026-08-18',4100,50,'DIY',{partName:'皮带蜡',spec:'湿性'}),
 
     svc(v3,'airFilter','2026-11-20',5900,110,'雅马哈授权店',{partName:'原厂空滤',spec:'YZF-R3'})
 
@@ -522,7 +574,7 @@ function demoDB(){
 
     {id:uid(),vehicleId:v2,date:'2026-08-03',odo:14500,cost:380,shop:'本田专修',desc:'怠速不稳、偶发熄火',solution:'清洗节气门，更换火花塞',photos:[]},
 
-    {id:uid(),vehicleId:v3,date:'2026-10-11',odo:5600,cost:80,shop:'DIY',desc:'链条异响',solution:'调整链条松紧并重新润滑',photos:[]}
+    {id:uid(),vehicleId:v3,date:'2026-10-11',odo:5600,cost:80,shop:'DIY',desc:'皮带异响',solution:'检查皮带张紧并清洁',photos:[]}
 
   ];
 
@@ -550,6 +602,18 @@ function demoDB(){
 
 }
 
+function migrateQtyToMl(d){
+  // 用量单位由「升」改为「毫升」：老数据一次性换算（1L = 1000ml），用 settings.qtyUnit 记标记
+  if(!d) return d;
+  if(!d.settings) d.settings={};
+  if(d.settings.qtyUnit==='ml') return d;
+  (Array.isArray(d.services)?d.services:[]).forEach(s=>{
+    if(s && typeof s.qty==='number' && s.qty>0 && s.qty<100) s.qty=Math.round(s.qty*1000);
+  });
+  d.settings.qtyUnit='ml';
+  return d;
+}
+
 function loadDB(){
 
   try{
@@ -570,11 +634,11 @@ function loadDB(){
 
       const prev = d.templates.find(x=>x.id===def.id);
 
-      return prev ? Object.assign({}, def, {intervalKm:prev.intervalKm, intervalDays:prev.intervalDays, enabled:prev.enabled, note:prev.note||def.note}) : Object.assign({}, def);
+      return prev ? Object.assign({}, def, {intervalKm:prev.intervalKm, intervalDays:prev.intervalDays, enabled:prev.enabled, note:(/\u94fe\u6761/.test(prev.note||'')?def.note:(prev.note||def.note))}) : Object.assign({}, def);
 
     });
 
-    d.settings = Object.assign({}, base.settings, d.settings||{});
+    migrateQtyToMl(d); d.settings = Object.assign({}, base.settings, d.settings||{});
 
     d.version = 1;
 
@@ -590,7 +654,7 @@ function saveDB(){
 
   catch(e){
 
-    toast('保存失败：本地存储空间不足，请删除部分照片或导出备份后清理数据','error');
+    toast('保存失败：本地存储空间不足，请删除部分照片后重试','error');
 
     return false;
 
@@ -776,13 +840,13 @@ function openModal(o){
 
     '<div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onclick="closeModal()"></div>'+
 
-    '<div class="relative mx-auto my-4 w-full '+(o.wide?'max-w-3xl':'max-w-xl')+' overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:my-10">'+
+    '<div class="relative mx-auto my-4 w-full '+(o.wide?'max-w-3xl':'max-w-xl')+' overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 sm:my-10">'+
 
-      '<div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">'+
+      '<div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-neutral-800">'+
 
         '<h3 class="text-sm font-bold sm:text-base">'+esc(o.title)+'</h3>'+
 
-        '<button type="button" onclick="closeModal()" class="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800">'+ic('x')+'</button>'+
+        '<button type="button" onclick="closeModal()" class="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-neutral-800">'+ic('x')+'</button>'+
 
       '</div>'+
 
@@ -790,7 +854,7 @@ function openModal(o){
 
         o.body+
 
-        '<div class="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">'+
+        '<div class="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-neutral-800">'+
 
           '<button type="button" class="'+BTN_G+'" onclick="closeModal()">取消</button>'+
 
@@ -840,7 +904,7 @@ function confirmDialog(title,msg,onYes,danger=true){
 
     title:title, danger:danger, submitText:danger?'确认删除':'确认',
 
-    body:'<p class="text-sm leading-6 text-slate-600 dark:text-slate-300">'+esc(msg)+'</p><p class="text-xs text-slate-400">此操作不可撤销，建议先导出备份。</p>',
+    body:'<p class="text-sm leading-6 text-slate-600 dark:text-neutral-300">'+esc(msg)+'</p><p class="text-xs text-slate-400">此操作不可撤销，请确认后再继续。</p>',
 
     onSubmit(){ onYes(); }
 
@@ -854,7 +918,7 @@ function confirmDialog(title,msg,onYes,danger=true){
 
 function field(label,name,val='',req=false,ph='',type='text',extra=''){
 
-  return '<label class="block"><span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">'+label+(req?' <span class="text-rose-500">*</span>':'')+'</span>'+
+  return '<label class="block"><span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-neutral-400">'+label+(req?' <span class="text-rose-500">*</span>':'')+'</span>'+
 
     '<input name="'+name+'" type="'+type+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'" '+(req?'required ':'')+extra+' class="'+INPUT+'"></label>';
 
@@ -864,13 +928,13 @@ function selectField(label,name,options,val,req=false){
 
   const opts=options.map(o=>'<option value="'+esc(o[0])+'" '+(String(o[0])===String(val)?'selected':'')+'>'+esc(o[1])+'</option>').join('');
 
-  return '<label class="block"><span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">'+label+(req?' <span class="text-rose-500">*</span>':'')+'</span><select name="'+name+'" '+(req?'required ':'')+'class="'+INPUT+'">'+opts+'</select></label>';
+  return '<label class="block"><span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-neutral-400">'+label+(req?' <span class="text-rose-500">*</span>':'')+'</span><select name="'+name+'" '+(req?'required ':'')+'class="'+INPUT+'">'+opts+'</select></label>';
 
 }
 
 function areaField(label,name,val='',ph='',rows=3){
 
-  return '<label class="block"><span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">'+label+'</span><textarea name="'+name+'" rows="'+rows+'" placeholder="'+esc(ph)+'" class="'+INPUT+'">'+esc(val)+'</textarea></label>';
+  return '<label class="block"><span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-neutral-400">'+label+'</span><textarea name="'+name+'" rows="'+rows+'" placeholder="'+esc(ph)+'" class="'+INPUT+'">'+esc(val)+'</textarea></label>';
 
 }
 
@@ -950,7 +1014,7 @@ function renderPhotoPreview(){
 
   box.innerHTML = modalPhotos.length ? modalPhotos.map((p,i)=>
 
-    '<div class="group relative"><img src="'+p+'" class="h-20 w-20 rounded-lg border border-slate-200 object-cover dark:border-slate-700">'+
+    '<div class="group relative"><img src="'+p+'" class="h-20 w-20 rounded-lg border border-slate-200 object-cover dark:border-neutral-700">'+
 
     '<button type="button" onclick="removePhoto('+i+')" class="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-rose-600 text-white shadow">'+ic('x','h-3 w-3')+'</button></div>').join('')
 
@@ -960,7 +1024,7 @@ function renderPhotoPreview(){
 
 function photoUploader(){
 
-  return '<div><span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">保养照片（自动压缩后存入本地）</span>'+
+  return '<div><span class="mb-1.5 block text-xs font-medium text-slate-500 dark:text-neutral-400">保养照片（自动压缩后存入本地）</span>'+
 
     '<div class="flex flex-wrap items-center gap-2">'+
 
@@ -1014,7 +1078,7 @@ function computeReminders(){
 
       const st=d<0?'expired':d<=warnDays?'warning':'normal';
 
-      out.push({kind:'保险',title:(i.company||'车辆保险')+' 到期',status:st,vehicle:v,
+      out.push({kind:'保险',dedupeKey:'ins:'+v.id,recency:i.endDate,title:(i.company||'车辆保险')+' 到期',status:st,vehicle:v,
 
         detail:'到期日 '+i.endDate+' · '+(d<0?'已过期 '+(-d)+' 天':'剩余 '+d+' 天'),
 
@@ -1032,7 +1096,7 @@ function computeReminders(){
 
       const st=d<0?'expired':d<=warnDays?'warning':'normal';
 
-      out.push({kind:'年检',title:'车辆年检到期',status:st,vehicle:v,
+      out.push({kind:'年检',dedupeKey:'insp:'+v.id,recency:i.expiryDate,title:'车辆年检到期',status:st,vehicle:v,
 
         detail:'到期日 '+i.expiryDate+' · '+(d<0?'已过期 '+(-d)+' 天':'剩余 '+d+' 天'),
 
@@ -1043,16 +1107,16 @@ function computeReminders(){
 
 
     const explicitTypes={};
-
-    DB.services.filter(s=>s.vehicleId===v.id&&s.nextRemindOdo).forEach(s=>{ explicitTypes[s.type]=1; });
-
+    const latestOf={};
+    DB.services.filter(s=>s.vehicleId===v.id).forEach(s=>{
+      const p=latestOf[s.type];
+      const newer=!p || String(s.date||'')>String(p.date||'') ||
+        (String(s.date||'')===String(p.date||'') && (Number(s.odo)||0)>(Number(p.odo)||0));
+      if(newer) latestOf[s.type]=s;
+    });
+    Object.keys(latestOf).forEach(tp=>{ const s=latestOf[tp]; if(s&&s.nextRemindOdo) explicitTypes[tp]=1; });
     Object.keys(explicitTypes).forEach(tp=>{
-
-      const recs=DB.services.filter(s=>s.vehicleId===v.id&&s.type===tp&&s.nextRemindOdo)
-
-        .sort((a,b)=>(Number(b.odo)||0)-(Number(a.odo)||0));
-
-      const last=recs[0]; if(!last) return;
+      const last=latestOf[tp]; if(!last) return;
 
       const limit=Number(last.nextRemindOdo)||0; if(!limit) return;
 
@@ -1060,7 +1124,7 @@ function computeReminders(){
 
       const st=left<=0?'expired':left<=Math.max(200,limit*0.05)?'warning':'normal';
 
-      out.push({kind:'里程',title:typeName(tp)+' 下次保养',status:st,vehicle:v,
+      out.push({kind:'里程',dedupeKey:'svc:'+v.id+':'+tp,recency:last.date,title:typeName(tp)+' 下次保养',status:st,vehicle:v,
 
         detail:'目标 '+fmtNum(limit)+' km · 当前 '+fmtNum(cur)+' km · '+(left>0?'还差 '+fmtNum(left)+' km':'已超出 '+fmtNum(-left)+' km'),
 
@@ -1078,15 +1142,7 @@ function computeReminders(){
 
       const last=recs[0];
 
-      if(!last){
-
-        out.push({kind:'周期',title:t.name+' 待首次记录',status:'normal',vehicle:v,
-
-          detail:'暂无历史记录，登记保养记录后自动计算周期',progress:0,sort:9999});
-
-        return;
-
-      }
+      if(!last) return;
 
       const kmUsed=Math.max(0,cur-(Number(last.odo)||0));
 
@@ -1106,7 +1162,7 @@ function computeReminders(){
 
       if(dayLimit) bits.push('时间 '+dayUsed+'/'+dayLimit+' 天（下次 '+addDays(last.date,dayLimit)+'）');
 
-      out.push({kind:'周期',title:t.name+(kmLimit&&dayLimit?' · 双预警':''),status:st,vehicle:v,
+      out.push({kind:'周期',dedupeKey:'svc:'+v.id+':'+t.key,recency:last.date,title:t.name+(kmLimit&&dayLimit?' · 双预警':''),status:st,vehicle:v,
 
         detail:bits.join(' · '),progress:clamp(r,0,1),sort:1000-r*100});
 
@@ -1116,6 +1172,20 @@ function computeReminders(){
 
 
 
+  // 每个类型只保留最新的一条提醒（保险/年检可能有多期记录，保养按最近一次登记）
+  (function(){
+    const keep={}, list=[];
+    out.forEach(r=>{
+      const k=r.dedupeKey||('t:'+r.kind+':'+r.title);
+      const prev=keep[k];
+      if(!prev){ keep[k]=r; list.push(r); return; }
+      if(String(r.recency||'')>String(prev.recency||'')){
+        const idx=list.indexOf(prev); if(idx>=0) list[idx]=r;
+        keep[k]=r;
+      }
+    });
+    out.length=0; list.forEach(r=>out.push(r));
+  })();
   const rank={expired:0,warning:1,normal:2};
 
   out.sort((a,b)=>rank[a.status]-rank[b.status]||a.sort-b.sort);
@@ -1128,7 +1198,7 @@ function reminderRow(r){
 
   const s=STATUS[r.status];
 
-  return '<div class="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/50 sm:flex-row sm:items-center sm:gap-4">'+
+  return '<div class="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-950/50 sm:flex-row sm:items-center sm:gap-4">'+
 
     '<div class="flex min-w-0 flex-1 items-start gap-3">'+
 
@@ -1136,21 +1206,21 @@ function reminderRow(r){
 
       '<div class="min-w-0">'+
 
-        '<div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold">'+esc(r.title)+'</span><span class="rounded-md px-1.5 py-0.5 text-[10px] font-medium '+s.badge+'">'+s.label+'</span><span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-slate-800 dark:text-slate-400">'+esc(r.kind)+'</span></div>'+
+        '<div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold">'+esc(r.title)+'</span><span class="rounded-md px-1.5 py-0.5 text-[10px] font-medium '+s.badge+'">'+s.label+'</span><span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">'+esc(r.kind)+'</span></div>'+
 
-        '<p class="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">'+esc(r.vehicle.model)+' · '+esc(r.detail)+'</p>'+
+        '<p class="mt-0.5 truncate text-xs text-slate-500 dark:text-neutral-400">'+esc(r.vehicle.model)+' · '+esc(r.detail)+'</p>'+
 
       '</div>'+
 
     '</div>'+
 
-    '<div class="flex items-center gap-3 sm:w-56"><div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div class="h-full rounded-full '+s.bar+'" style="width:'+Math.round(r.progress*100)+'%"></div></div><span class="w-9 text-right text-[11px] text-slate-400">'+Math.round(r.progress*100)+'%</span></div>'+
+    '<div class="flex items-center gap-3 sm:w-56"><div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-neutral-800"><div class="h-full rounded-full '+s.bar+'" style="width:'+Math.round(r.progress*100)+'%"></div></div><span class="w-9 text-right text-[11px] text-slate-400">'+Math.round(r.progress*100)+'%</span></div>'+
 
   '</div>';
 
 }
 
-function emptyState(text){ return '<div class="rounded-xl border border-dashed border-slate-300 py-10 text-center text-sm text-slate-400 dark:border-slate-700">'+esc(text)+'</div>'; }
+function emptyState(text){ return '<div class="rounded-xl border border-dashed border-slate-300 py-10 text-center text-sm text-slate-400 dark:border-neutral-700">'+esc(text)+'</div>'; }
 
 
 
@@ -1165,31 +1235,43 @@ const NAV=[
 ];
 
 function go(id){
-
   state.view=id;
-
   document.querySelectorAll('.view').forEach(el=>el.classList.add('hidden'));
-
   const el=document.getElementById('view-'+id); if(el) el.classList.remove('hidden');
-
   document.querySelectorAll('[data-nav]').forEach(b=>{
-
     const on=b.dataset.nav===id;
-
-    b.className='inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition sm:text-sm '+(on?'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20':'bg-white text-slate-600 hover:bg-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800');
-
+    b.className='inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition sm:text-sm '+(on?'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20':'bg-white text-slate-600 hover:bg-slate-200 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800');
   });
-
+  // 底部 Tab 高亮：仅当处于三个主 Tab 之一时点亮，子页面时全部熄灭
+  document.querySelectorAll('#bottomTabs button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.tab===id);
+  });
+  // 返回条只在当前子页面出现一次：每次切页先把旧的清干净，避免重复叠加
+  document.querySelectorAll('.app-back').forEach(b=>b.remove());
+  if(typeof renderApp==='function' && APP_VIEW_SET.has(id)){
+    state.appReturnTab=id;
+    if(id==='home') renderHome(); else if(id==='garage') renderGarage();
+  }else if(el){
+    // 子页面：顶部插入「返回」条（仅手机端可见），返回到上一个主 Tab
+    const back=document.createElement('div');
+    back.className='app-back';
+    back.innerHTML=ic('chevron','h-4 w-4 rotate-90')+'<span>返回</span>';
+    back.onclick=()=>go(state.appReturnTab||'home');
+    el.insertBefore(back, el.firstChild);
+  }
   window.scrollTo({top:0,behavior:'smooth'});
-
 }
 
 function toggleTheme(){
-
   DB.settings.theme = DB.settings.theme==='dark'?'light':'dark';
-
   applyTheme(); saveDB();
-
+  // 菜单文案/图标与当前页配色立即同步（否则切换后仍显示「深色模式」）
+  if(typeof renderApp==='function'){
+    const v=(typeof state!=='undefined'&&state.view)||'home';
+    if(v==='home') renderHome();
+    else if(v==='garage') renderGarage();
+    else { renderHome(); renderGarage(); }
+  } else if(typeof renderAll==='function'){ renderAll(); }
 }
 
 function applyTheme(){
@@ -1243,7 +1325,7 @@ function statCard(label,value,sub,icon,color,extra){
 
     rose:'bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300'};
 
-  return '<div class="'+CARD+' p-4 '+(extra||'')+'"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-xs text-slate-500 dark:text-slate-400">'+esc(label)+'</p><p class="mt-1 truncate text-xl font-bold tracking-tight sm:text-2xl">'+value+'</p><p class="mt-1 truncate text-[11px] text-slate-400">'+esc(sub)+'</p></div><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl '+(tones[color]||tones.indigo)+'">'+ic(icon,'h-5 w-5')+'</span></div></div>';
+  return '<div class="'+CARD+' p-4 '+(extra||'')+'"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-xs text-slate-500 dark:text-neutral-400">'+esc(label)+'</p><p class="mt-1 truncate text-xl font-bold tracking-tight sm:text-2xl">'+value+'</p><p class="mt-1 truncate text-[11px] text-slate-400">'+esc(sub)+'</p></div><span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl '+(tones[color]||tones.indigo)+'">'+ic(icon,'h-5 w-5')+'</span></div></div>';
 
 }
 
@@ -1269,7 +1351,7 @@ function renderDash(){
 
   box.innerHTML=
 
-    '<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">工作台总览</h2><p class="text-xs text-slate-500 dark:text-slate-400">'+todayStr()+' · '+(state.scopeVehicle==='all'?'全部车辆':vlabel(state.scopeVehicle))+' · <span title="'+(NET_DATE?'已联网校准日期':'当前使用本机日期')+'" class="inline-flex items-center gap-1 align-middle '+(NET_DATE?'text-emerald-600 dark:text-emerald-400':'text-slate-400')+'">'+ic('refresh','h-3 w-3')+(NET_DATE?'网络校时':'本机时间')+'</span><button type="button" onclick="syncNetDate(true)" title="重新联网校时" class="ml-1 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-slate-800">'+ic('refresh','h-3 w-3')+'</button></p></div>'+
+    '<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">工作台总览</h2><p class="text-xs text-slate-500 dark:text-neutral-400">'+todayStr()+' · '+(state.scopeVehicle==='all'?'全部车辆':vlabel(state.scopeVehicle))+' · <span title="'+(NET_DATE?'已联网校准日期':'当前使用本机日期')+'" class="inline-flex items-center gap-1 align-middle '+(NET_DATE?'text-emerald-600 dark:text-emerald-400':'text-slate-400')+'">'+ic('refresh','h-3 w-3')+(NET_DATE?'网络校时':'本机时间')+'</span><button type="button" onclick="syncNetDate(true)" title="重新联网校时" class="ml-1 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-neutral-800">'+ic('refresh','h-3 w-3')+'</button></p></div>'+
 
       '<div class="flex flex-wrap gap-2"><button class="'+BTN_G+'" onclick="editProfile()">'+ic('bike')+'档案信息</button><button class="'+BTN_P+'" onclick="state.preselectVehicle=state.scopeVehicle; serviceForm()">'+ic('plus')+'新增保养记录</button></div></div>'+
 
@@ -1287,7 +1369,7 @@ function renderDash(){
 
     '<div class="grid gap-4 lg:grid-cols-3">'+
 
-      '<div class="'+CARD+' p-4 lg:col-span-2"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold">到期与保养提醒</h3></div>'+
+      '<div class="'+CARD+' p-4 lg:col-span-2"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold">保养记录</h3></div>'+
 
         '<div class="space-y-2">'+(rems.length?rems.slice(0,6).map(reminderRow).join(''):emptyState('暂无提醒，先填写档案信息吧'))+'</div></div>'+
 
@@ -1295,7 +1377,7 @@ function renderDash(){
 
         '<div class="space-y-3">'+(recent.length?recent.map(s=>
 
-          '<div class="flex items-start gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0 dark:border-slate-800"><span class="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">'+ic('wrench','h-4 w-4')+'</span>'+
+          '<div class="flex items-start gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0 dark:border-neutral-800"><span class="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">'+ic('wrench','h-4 w-4')+'</span>'+
 
           '<div class="min-w-0 flex-1"><p class="truncate text-xs font-semibold">'+esc(typeName(s.type))+' · '+esc(vlabel(s.vehicleId))+'</p><p class="text-[11px] text-slate-400">'+esc(s.date)+' · '+fmtNum(s.odo)+' km · '+money(s.cost)+'</p></div></div>').join(''):emptyState('暂无保养记录'))+'</div></div>'+
 
@@ -1339,7 +1421,7 @@ function renderProfile(){
 
   if(!v){
 
-    box.innerHTML='<div class="'+CARD+' flex flex-wrap items-center justify-between gap-3 p-4"><p class="text-sm text-slate-500 dark:text-slate-400">尚未填写档案信息，填写后即可开始记录保养。</p><button class="'+BTN_P+'" onclick="editProfile()">'+ic('plus')+'填写档案信息</button></div>';
+    box.innerHTML='<div class="'+CARD+' flex flex-wrap items-center justify-between gap-3 p-4"><p class="text-sm text-slate-500 dark:text-neutral-400">尚未填写档案信息，填写后即可开始记录保养。</p><button class="'+BTN_P+'" onclick="editProfile()">'+ic('plus')+'填写档案信息</button></div>';
 
     return;
 
@@ -1353,17 +1435,17 @@ function renderProfile(){
 
     '<div class="flex flex-wrap items-start justify-between gap-3"><div class="flex items-center gap-3">'+
 
-      '<span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-neutral-900 via-black to-neutral-900 text-[#E8C36A] ring-1 ring-[#C9A227]/70"><svg class="h-5 w-8" viewBox="0 0 194 124" fill="currentColor"><path d="M72 0h5v1h-5zM71 1h7v1h-7zM71 2h8v1h-8zM70 3h10v1h-10zM69 4h14v1h-14zM69 5h25v1h-25zM68 6h27v1h-27zM69 7h27v2h-27zM70 9h26v1h-26zM70 10h25v1h-25zM71 11h23v1h-23zM72 12h7v1h-7zM60 13h4v1h-4zM73 13h3v1h-3zM59 14h6v1h-6zM58 15h8v1h-8zM57 16h10v1h-10zM56 17h12v1h-12zM55 18h14v1h-14zM54 19h16v1h-16zM53 20h17v1h-17zM52 21h19v1h-19zM51 22h21v1h-21zM50 23h22v1h-22zM49 24h24v1h-24zM48 25h25v1h-25zM47 26h27v1h-27zM46 27h28v1h-28zM45 28h29v1h-29zM44 29h31v1h-31zM119 30h74v1h-74zM43 30h32v2h-32zM115 31h79v1h-79zM42 32h33v1h-33zM113 32h75v1h-75zM41 33h34v1h-34zM112 33h70v1h-70zM111 34h66v1h-66zM40 34h35v2h-35zM110 35h63v1h-63zM109 36h61v1h-61zM39 36h36v2h-36zM108 37h58v1h-58zM108 38h55v1h-55zM38 38h37v2h-37zM108 39h52v1h-52zM186 39h7v1h-7zM107 40h51v1h-51zM181 40h12v1h-12zM37 40h38v2h-38zM107 41h48v1h-48zM177 41h15v1h-15zM107 42h46v1h-46zM173 42h19v1h-19zM37 42h37v2h-37zM107 43h44v1h-44zM169 43h23v1h-23zM36 44h38v1h-38zM107 44h42v1h-42zM166 44h25v1h-25zM107 45h39v1h-39zM164 45h27v1h-27zM107 46h38v1h-38zM161 46h29v1h-29zM107 47h36v1h-36zM158 47h32v1h-32zM36 45h37v4h-37zM108 48h33v1h-33zM156 48h33v1h-33zM108 49h31v1h-31zM154 49h35v1h-35zM36 49h36v2h-36zM27 50h2v1h-2zM108 50h30v1h-30zM151 50h37v1h-37zM25 51h5v1h-5zM37 51h35v1h-35zM109 51h27v1h-27zM149 51h38v1h-38zM23 52h7v1h-7zM109 52h25v1h-25zM147 52h40v1h-40zM21 53h10v1h-10zM109 53h24v1h-24zM145 53h41v1h-41zM37 52h34v3h-34zM20 54h11v1h-11zM110 54h21v1h-21zM144 54h41v1h-41zM18 55h14v1h-14zM110 55h20v1h-20zM142 55h42v1h-42zM38 55h32v2h-32zM17 56h15v1h-15zM111 56h18v1h-18zM140 56h43v1h-43zM16 57h16v1h-16zM112 57h15v1h-15zM139 57h43v1h-43zM39 57h30v2h-30zM15 58h18v1h-18zM112 58h14v1h-14zM137 58h44v1h-44zM14 59h19v1h-19zM40 59h29v1h-29zM113 59h12v1h-12zM136 59h44v1h-44zM40 60h28v1h-28zM113 60h10v1h-10zM134 60h45v1h-45zM13 60h20v2h-20zM114 61h8v1h-8zM133 61h45v1h-45zM41 61h27v2h-27zM12 62h21v1h-21zM114 62h7v1h-7zM131 62h46v1h-46zM12 63h12v1h-12zM26 63h7v1h-7zM115 63h4v1h-4zM130 63h46v1h-46zM42 63h26v2h-26zM11 64h9v1h-9zM115 64h3v1h-3zM129 64h46v1h-46zM11 65h6v1h-6zM43 65h25v1h-25zM127 65h47v1h-47zM10 66h5v1h-5zM126 66h47v1h-47zM44 66h24v2h-24zM10 67h3v1h-3zM125 67h47v1h-47zM10 68h1v1h-1zM124 68h47v1h-47zM45 68h23v2h-23zM21 69h13v1h-13zM123 69h47v1h-47zM18 70h19v1h-19zM121 70h48v1h-48zM46 70h23v2h-23zM16 71h22v1h-22zM120 71h48v1h-48zM14 72h25v1h-25zM47 72h22v1h-22zM119 72h48v1h-48zM177 72h4v1h-4zM12 73h28v1h-28zM47 73h23v1h-23zM118 73h48v1h-48zM175 73h7v1h-7zM11 74h29v1h-29zM48 74h22v1h-22zM117 74h48v1h-48zM174 74h10v1h-10zM10 75h31v1h-31zM48 75h23v1h-23zM116 75h48v1h-48zM174 75h11v1h-11zM9 76h32v1h-32zM49 76h22v1h-22zM115 76h48v1h-48zM173 76h13v1h-13zM8 77h34v1h-34zM49 77h23v1h-23zM114 77h48v1h-48zM172 77h15v1h-15zM7 78h35v1h-35zM50 78h22v1h-22zM113 78h48v1h-48zM172 78h16v1h-16zM6 79h17v1h-17zM31 79h12v1h-12zM51 79h22v1h-22zM112 79h47v1h-47zM172 79h17v1h-17zM5 80h15v1h-15zM51 80h23v1h-23zM111 80h47v1h-47zM174 80h15v1h-15zM32 80h12v2h-12zM4 81h15v1h-15zM52 81h22v1h-22zM110 81h47v1h-47zM175 81h15v1h-15zM4 82h13v1h-13zM31 82h14v1h-14zM52 82h23v1h-23zM109 82h47v1h-47zM177 82h14v1h-14zM3 83h13v1h-13zM30 83h15v1h-15zM53 83h23v1h-23zM108 83h47v1h-47zM178 83h13v1h-13zM3 84h12v1h-12zM30 84h9v1h-9zM40 84h6v1h-6zM53 84h24v1h-24zM107 84h47v1h-47zM179 84h13v1h-13zM2 85h12v1h-12zM41 85h5v1h-5zM54 85h24v1h-24zM105 85h48v1h-48zM180 85h12v1h-12zM29 85h9v2h-9zM41 86h6v1h-6zM54 86h25v1h-25zM105 86h47v1h-47zM181 86h12v1h-12zM2 86h11v2h-11zM28 87h9v1h-9zM42 87h5v1h-5zM55 87h25v1h-25zM104 87h47v1h-47zM182 87h11v2h-11zM28 88h8v1h-8zM55 88h27v1h-27zM103 88h47v1h-47zM1 88h11v2h-11zM43 88h5v2h-5zM27 89h9v1h-9zM56 89h28v1h-28zM101 89h48v1h-48zM183 89h10v1h-10zM27 90h8v1h-8zM56 90h31v1h-31zM99 90h49v1h-49zM183 90h11v1h-11zM44 90h5v2h-5zM26 91h9v1h-9zM57 91h90v1h-90zM1 90h10v3h-10zM26 92h8v1h-8zM57 92h89v1h-89zM45 92h5v2h-5zM25 93h9v1h-9zM58 93h87v1h-87zM24 94h9v1h-9zM45 94h6v1h-6zM58 94h85v1h-85zM59 95h83v1h-83zM24 95h8v2h-8zM45 95h7v2h-7zM60 96h81v1h-81zM24 97h7v1h-7zM60 97h80v1h-80zM45 97h8v2h-8zM25 98h6v1h-6zM61 98h78v1h-78zM0 93h10v7h-10zM26 99h4v1h-4zM61 99h77v1h-77zM148 99h1v1h-1zM45 99h9v2h-9zM62 100h75v1h-75zM147 100h3v1h-3zM184 91h10v11h-10zM62 101h74v1h-74zM146 101h4v1h-4zM1 100h10v3h-10zM63 102h72v1h-72zM145 102h6v1h-6zM183 102h11v1h-11zM44 101h10v3h-10zM1 103h11v1h-11zM63 103h71v1h-71zM144 103h7v1h-7zM183 103h10v1h-10zM2 104h10v1h-10zM64 104h69v1h-69zM143 104h9v1h-9zM43 104h11v2h-11zM182 104h11v2h-11zM66 105h65v1h-65zM142 105h10v1h-10zM2 105h11v2h-11zM42 106h11v1h-11zM142 106h11v1h-11zM181 106h11v1h-11zM3 107h11v1h-11zM41 107h12v1h-12zM142 107h12v1h-12zM180 107h12v1h-12zM3 108h12v1h-12zM40 108h12v1h-12zM142 108h13v1h-13zM179 108h13v1h-13zM4 109h12v1h-12zM39 109h13v1h-13zM142 109h14v1h-14zM178 109h13v1h-13zM4 110h13v1h-13zM38 110h13v1h-13zM143 110h14v1h-14zM177 110h13v1h-13zM5 111h14v1h-14zM36 111h15v1h-15zM143 111h15v1h-15zM175 111h15v1h-15zM5 112h16v1h-16zM34 112h16v1h-16zM144 112h16v1h-16zM173 112h16v1h-16zM6 113h18v1h-18zM31 113h18v1h-18zM145 113h18v1h-18zM169 113h19v1h-19zM7 114h41v1h-41zM146 114h42v1h-42zM8 115h39v1h-39zM147 115h40v1h-40zM9 116h37v1h-37zM148 116h37v1h-37zM10 117h35v1h-35zM149 117h35v1h-35zM11 118h33v1h-33zM150 118h33v1h-33zM13 119h29v1h-29zM152 119h30v1h-30zM14 120h27v1h-27zM153 120h27v1h-27zM16 121h23v1h-23zM155 121h23v1h-23zM19 122h17v1h-17zM158 122h17v1h-17zM22 123h11v1h-11zM162 123h9v1h-9z"/></svg></span>'+
+      '<span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-neutral-900 via-black to-neutral-900 text-[#E8C36A] ring-1 ring-[#C9A227]/70"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke-width="1.3"><circle cx="5.8" cy="17.2" r="2.9"/><path d="M2.8 15.2C3.1 12.6 4.8 11.3 6.6 11.3c1.2 0 2.1.4 2.7 1"/><path d="M9.4 7.6 6.9 12.5"/><path d="M9.4 5.4v8.6c0 1.5.6 2.3 2 2.3h2.4"/><path d="M8 6.7h3.2"/><path d="M9.4 5.4v-1.1h1"/><rect x="13.8" y="9.3" width="4.8" height="2" rx="1"/><path d="M14 16.3v-2.6a.6.6 0 0 1 .6-.6h2.2a3.2 3.2 0 0 1 3.2 3.2h-1.8"/><path d="M16.4 16.3a2.4 2.4 0 0 0 4.8 0"/></g></svg></span>'+
 
       '<div><button type="button" onclick="toggleProfile()" class="flex items-center gap-1.5 rounded-lg text-left text-sm font-bold hover:text-indigo-600 dark:hover:text-indigo-300" title="点击收起或展开">档案信息'+ic('chevron','h-4 w-4 transition-transform duration-200 '+(open?'':' -rotate-90'))+'</button>'+
 
       '<p class="text-[11px] text-slate-400">'+(open?'点击标题可收起':'点击标题可展开 · '+esc(v.model)+(v.plate?' · '+esc(v.plate):'')+' · '+fmtNum(odo)+' km')+'</p></div></div>'+
 
-      '<div class="flex items-center gap-2"><button type="button" title="编辑档案" aria-label="编辑档案" class="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600 dark:border-slate-700 dark:hover:bg-slate-800" onclick="editProfile()">'+ic('edit')+'</button>'+
+      '<div class="flex items-center gap-2"><button type="button" title="编辑档案" aria-label="编辑档案" class="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600 dark:border-neutral-700 dark:hover:bg-neutral-800" onclick="editProfile()">'+ic('edit')+'</button>'+
 
-      '<button type="button" title="删除档案（需二次确认）" aria-label="删除档案" class="grid h-9 w-9 place-items-center rounded-lg bg-rose-600 text-white shadow-sm shadow-rose-600/30 transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:ring-offset-2 dark:focus:ring-offset-slate-900" onclick="delRecord(\'vehicles\',\''+v.id+'\')">'+ic('trash','h-4 w-4')+'</button></div></div>'+
+      '<button type="button" title="删除档案（需二次确认）" aria-label="删除档案" class="grid h-9 w-9 place-items-center rounded-lg bg-rose-600 text-white shadow-sm shadow-rose-600/30 transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:ring-offset-2 dark:focus:ring-offset-neutral-900" onclick="delRecord(\'vehicles\',\''+v.id+'\')">'+ic('trash','h-4 w-4')+'</button></div></div>'+
 
-    (open?'<div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-xs dark:border-slate-800 sm:grid-cols-4">'+
+    (open?'<div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-xs dark:border-neutral-800 sm:grid-cols-4">'+
 
       '<div><p class="text-slate-400">车型</p><p class="mt-1 truncate font-semibold" title="'+esc(v.model)+'">'+esc(v.model)+'</p></div>'+
 
@@ -1381,7 +1463,7 @@ function renderProfile(){
 
       '<div><p class="text-slate-400">保养记录</p><p class="mt-1">'+DB.services.filter(x=>x.vehicleId===v.id).length+' 条</p></div>'+
 
-    '</div>'+(v.note?'<p class="mt-3 rounded-lg bg-slate-50 p-2 text-xs text-slate-500 dark:bg-slate-950 dark:text-slate-400">'+esc(v.note)+'</p>':''):'')+
+    '</div>'+(v.note?'<p class="mt-3 rounded-lg bg-slate-50 p-2 text-xs text-slate-500 dark:bg-neutral-950 dark:text-neutral-400">'+esc(v.note)+'</p>':''):'')+
 
   '</div>';
 
@@ -1495,7 +1577,7 @@ function renderServices(){
 
   box.innerHTML=
 
-    '<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">保养记录</h2><p class="text-xs text-slate-500 dark:text-slate-400">共 '+list.length+' 条 · 合计 '+money(sum)+'</p></div>'+
+    '<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">保养记录</h2><p class="text-xs text-slate-500 dark:text-neutral-400">共 '+list.length+' 条 · 合计 '+money(sum)+'</p></div>'+
 
       '<div class="flex flex-wrap gap-2"><button class="'+BTN_G+'" onclick="exportFiltered()">'+ic('download')+'导出筛选结果</button><button class="'+BTN_P+'" onclick="state.preselectVehicle=\'all\'; serviceForm()">'+ic('plus')+'新增记录</button></div></div>'+
 
@@ -1505,17 +1587,17 @@ function renderServices(){
 
         const on=String(f.type)===String(o[0]);
 
-        return '<button onclick="setSvcType(\''+o[0]+'\')" class="rounded-lg px-2.5 py-1.5 text-xs font-medium transition '+(on?'bg-indigo-600 text-white shadow-sm':'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700')+'">'+o[1]+'</button>';
+        return '<button onclick="setSvcType(\''+o[0]+'\')" class="rounded-lg px-2.5 py-1.5 text-xs font-medium transition '+(on?'bg-indigo-600 text-white shadow-sm':'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700')+'">'+o[1]+'</button>';
 
       }).join('')+
 
     '</div></div>'+
 
-    (list.length?'<div class="'+CARD+' overflow-x-auto"><table class="w-full min-w-[900px] text-left text-xs"><thead class="bg-slate-50 text-slate-500 dark:bg-slate-950 dark:text-slate-400"><tr>'+
+    (list.length?'<div class="'+CARD+' overflow-x-auto"><table class="w-full min-w-[900px] text-left text-xs"><thead class="bg-slate-50 text-slate-500 dark:bg-neutral-950 dark:text-neutral-400"><tr>'+
 
-      ['日期','车辆','类型','里程','费用','型号/规格','门店','下次提醒','照片','操作'].map(h=>'<th class="whitespace-nowrap px-3 py-3 font-medium">'+h+'</th>').join('')+'</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">'+
+      ['日期','车辆','类型','里程','费用','型号/规格','门店','下次提醒','照片','操作'].map(h=>'<th class="whitespace-nowrap px-3 py-3 font-medium">'+h+'</th>').join('')+'</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-neutral-800">'+
 
-      list.map(s=>'<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">'+
+      list.map(s=>'<tr class="hover:bg-slate-50/70 dark:hover:bg-neutral-800/40">'+
 
         '<td class="whitespace-nowrap px-3 py-3">'+esc(s.date)+'</td><td class="whitespace-nowrap px-3 py-3">'+esc(vlabel(s.vehicleId))+'</td>'+
 
@@ -1531,10 +1613,17 @@ function renderServices(){
 
         '<td class="px-3 py-3">'+(s.photos&&s.photos.length?'<button onclick="viewPhotos(\''+s.id+'\')" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">'+s.photos.length+' 张</button>':'—')+'</td>'+
 
-        '<td class="whitespace-nowrap px-3 py-3"><div class="flex gap-1"><button onclick="serviceForm(\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-slate-800" title="编辑">'+ic('edit')+'</button><button onclick="delRecord(\'services\',\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10" title="删除">'+ic('trash')+'</button></div></td></tr>')
+        '<td class="whitespace-nowrap px-3 py-3"><div class="flex gap-1"><button onclick="serviceForm(\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-neutral-800" title="编辑">'+ic('edit')+'</button><button onclick="delRecord(\'services\',\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10" title="删除">'+ic('trash')+'</button></div></td></tr>')
 
       .join('')+'</tbody></table></div>':emptyState('没有符合条件的保养记录'));
 
+}
+
+function lastOilModel(vehicleId){
+  // 该车最近一次机油保养的机油型号（新增时自动带出）
+  const list=DB.services.filter(x=>x && x.type==='oil' && x.model && (!vehicleId || x.vehicleId===vehicleId));
+  list.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  return list.length ? String(list[0].model) : '';
 }
 
 function serviceForm(id){
@@ -1553,7 +1642,7 @@ function serviceForm(id){
 
     '<div class="grid gap-4 sm:grid-cols-2">'+
 
-      selectField('车辆','vehicleId',vehicleOptions(),preset,true)+
+      selectField('车辆','vehicleId',vehicleOptions(),preset,true).replace('<select name="vehicleId"','<select name="vehicleId" id="svcVehicle" onchange="syncServiceFields()"')+
 
       selectField('保养类型','type',SERVICE_TYPES,t,true).replace('<select name="type"','<select name="type" id="svcType" onchange="syncServiceFields()"')+
 
@@ -1569,9 +1658,9 @@ function serviceForm(id){
 
       '<div id="oilBox" class="sm:col-span-2 grid gap-4 sm:grid-cols-2">'+
 
-        field('机油型号','model',s?.model||'',false,'如：Shell Rimula 10W-40')+
+        field('机油型号','model',(s?s.model||'':lastOilModel(preset)),false,'如：Shell Rimula 10W-40')+
 
-        field('用量（L）','qty',s?.qty||'',false,'如：1.2','number','min="0" step="0.1"')+
+        field('用量（ml）','qty',s?.qty||'',false,'如：1200','number','min="0" step="10"')+
 
       '</div>'+
 
@@ -1644,6 +1733,22 @@ function syncServiceFields(){
   if(oil) oil.style.display=t==='oil'?'grid':'none';
 
   if(part) part.style.display=t==='oil'||t==='chain'||t==='other'?'none':'grid';
+  // 机油保养时，型号留空则自动带出该车上一次的机油型号（手输过就不再覆盖）
+  const mf=document.getElementById('mf');
+  if(mf && t==='oil'){
+    const mi=mf.querySelector('[name="model"]'), vs=mf.querySelector('[name="vehicleId"]');
+    if(mi && vs){
+      if(!mi.dataset.bound){
+        mi.dataset.bound='1';
+        mi.dataset.auto=(mi.value.trim() && mi.value.trim()===lastOilModel(vs.value))?'1':'';
+        mi.addEventListener('input',()=>{ mi.dataset.auto=''; });
+      }
+      if(!mi.value.trim() || mi.dataset.auto==='1'){
+        const auto=lastOilModel(vs.value);
+        if(auto){ mi.value=auto; mi.dataset.auto='1'; }
+      }
+    }
+  }
 
 }
 
@@ -1653,7 +1758,7 @@ function viewPhotos(id){
 
   openModal({title:'保养照片 · '+typeName(s.type),wide:true,submitText:'关闭',
 
-    body:'<div class="grid gap-3 sm:grid-cols-2">'+s.photos.map(p=>'<img src="'+p+'" class="w-full rounded-xl border border-slate-200 dark:border-slate-700">').join('')+'</div>',
+    body:'<div class="grid gap-3 sm:grid-cols-2">'+s.photos.map(p=>'<img src="'+p+'" class="w-full rounded-xl border border-slate-200 dark:border-neutral-700">').join('')+'</div>',
 
     onSubmit(){}});
 
@@ -1671,17 +1776,17 @@ function renderRepairs(){
 
   const sum=list.reduce((a,r)=>a+(Number(r.cost)||0),0);
 
-  box.innerHTML='<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">维修故障记录</h2><p class="text-xs text-slate-500 dark:text-slate-400">共 '+list.length+' 条 · 累计 '+money(sum)+'</p></div><button class="'+BTN_P+'" onclick="repairForm()">'+ic('plus')+'新增维修记录</button></div>'+
+  box.innerHTML='<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">维修故障记录</h2><p class="text-xs text-slate-500 dark:text-neutral-400">共 '+list.length+' 条 · 累计 '+money(sum)+'</p></div><button class="'+BTN_P+'" onclick="repairForm()">'+ic('plus')+'新增维修记录</button></div>'+
 
-    (list.length?'<div class="'+CARD+' overflow-x-auto"><table class="w-full min-w-[820px] text-left text-xs"><thead class="bg-slate-50 text-slate-500 dark:bg-slate-950 dark:text-slate-400"><tr>'+
+    (list.length?'<div class="'+CARD+' overflow-x-auto"><table class="w-full min-w-[820px] text-left text-xs"><thead class="bg-slate-50 text-slate-500 dark:bg-neutral-950 dark:text-neutral-400"><tr>'+
 
-      ['日期','车辆','里程','故障描述','维修方案','费用','门店','操作'].map(h=>'<th class="whitespace-nowrap px-3 py-3 font-medium">'+h+'</th>').join('')+'</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">'+
+      ['日期','车辆','里程','故障描述','维修方案','费用','门店','操作'].map(h=>'<th class="whitespace-nowrap px-3 py-3 font-medium">'+h+'</th>').join('')+'</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-neutral-800">'+
 
-      list.map(r=>'<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"><td class="whitespace-nowrap px-3 py-3">'+esc(r.date)+'</td><td class="whitespace-nowrap px-3 py-3">'+esc(vlabel(r.vehicleId))+'</td><td class="whitespace-nowrap px-3 py-3">'+fmtNum(r.odo)+' km</td>'+
+      list.map(r=>'<tr class="hover:bg-slate-50/70 dark:hover:bg-neutral-800/40"><td class="whitespace-nowrap px-3 py-3">'+esc(r.date)+'</td><td class="whitespace-nowrap px-3 py-3">'+esc(vlabel(r.vehicleId))+'</td><td class="whitespace-nowrap px-3 py-3">'+fmtNum(r.odo)+' km</td>'+
 
         '<td class="max-w-[220px] px-3 py-3">'+esc(r.desc)+'</td><td class="max-w-[220px] px-3 py-3">'+esc(r.solution||'—')+'</td><td class="whitespace-nowrap px-3 py-3 font-semibold">'+money(r.cost)+'</td><td class="whitespace-nowrap px-3 py-3">'+esc(r.shop||'—')+'</td>'+
 
-        '<td class="whitespace-nowrap px-3 py-3"><div class="flex gap-1"><button onclick="repairForm(\''+r.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-slate-800">'+ic('edit')+'</button><button onclick="delRecord(\'repairs\',\''+r.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10">'+ic('trash')+'</button></div></td></tr>').join('')+'</tbody></table></div>':emptyState('暂无维修故障记录'));
+        '<td class="whitespace-nowrap px-3 py-3"><div class="flex gap-1"><button onclick="repairForm(\''+r.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-neutral-800">'+ic('edit')+'</button><button onclick="delRecord(\'repairs\',\''+r.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10">'+ic('trash')+'</button></div></td></tr>').join('')+'</tbody></table></div>':emptyState('暂无维修故障记录'));
 
 }
 
@@ -1737,9 +1842,9 @@ function statusRow(title,sub,date,status,actions){
 
   const s=STATUS[status];
 
-  return '<div class="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-950/50 sm:flex-row sm:items-center">'+
+  return '<div class="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-950/50 sm:flex-row sm:items-center">'+
 
-    '<div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold">'+esc(title)+'</span><span class="rounded-md px-1.5 py-0.5 text-[10px] font-medium '+s.badge+'">'+s.label+'</span></div><p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">'+esc(sub)+'</p></div>'+
+    '<div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold">'+esc(title)+'</span><span class="rounded-md px-1.5 py-0.5 text-[10px] font-medium '+s.badge+'">'+s.label+'</span></div><p class="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">'+esc(sub)+'</p></div>'+
 
     '<div class="flex items-center gap-1">'+actions+'</div></div>';
 
@@ -1759,7 +1864,7 @@ function renderPolicies(){
 
   const stOf=d=>{const n=daysUntil(d);return n<0?'expired':n<=warn?'warning':'normal';};
 
-  box.innerHTML='<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">保险与年检</h2><p class="text-xs text-slate-500 dark:text-slate-400">到期前 '+warn+' 天自动进入预警，过期标红</p></div>'+
+  box.innerHTML='<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">保险与年检</h2><p class="text-xs text-slate-500 dark:text-neutral-400">到期前 '+warn+' 天自动进入预警，过期标红</p></div>'+
 
     '<div class="flex flex-wrap gap-2"><button class="'+BTN_P+'" onclick="insuranceForm()">'+ic('plus')+'新增保险</button><button class="'+BTN_G+'" onclick="inspectionForm()">'+ic('plus')+'新增年检</button></div></div>'+
 
@@ -1889,7 +1994,7 @@ function renderTemplates(){
 
   const box=document.getElementById('view-templates'); if(!box) return;
 
-  box.innerHTML='<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">保养周期模板</h2><p class="text-xs text-slate-500 dark:text-slate-400">按里程与时间双维度自动计算下次保养，可自由修改</p></div>'+
+  box.innerHTML='<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">保养周期模板</h2><p class="text-xs text-slate-500 dark:text-neutral-400">按里程与时间双维度自动计算下次保养，可自由修改</p></div>'+
 
     '<div class="flex gap-2"><button class="'+BTN_G+'" onclick="resetTemplates()">'+ic('refresh')+'恢复默认</button><button class="'+BTN_P+'" onclick="templateForm()">'+ic('plus')+'新增模板</button></div></div>'+
 
@@ -1899,9 +2004,9 @@ function renderTemplates(){
 
       '<label class="flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-500"><input type="checkbox" '+(t.enabled!==false?'checked':'')+' onchange="DB.templates.find(x=>x.id===\''+t.id+'\').enabled=this.checked; saveDB(); renderAll();" class="h-4 w-4 rounded accent-indigo-600">启用</label></div>'+
 
-      '<div class="mt-3 flex gap-2"><div class="flex-1 rounded-xl bg-slate-50 p-2 text-center dark:bg-slate-950"><p class="text-lg font-bold text-indigo-600 dark:text-indigo-300">'+(t.intervalKm||'—')+'</p><p class="text-[10px] text-slate-400">公里周期</p></div>'+
+      '<div class="mt-3 flex gap-2"><div class="flex-1 rounded-xl bg-slate-50 p-2 text-center dark:bg-neutral-950"><p class="text-lg font-bold text-indigo-600 dark:text-indigo-300">'+(t.intervalKm||'—')+'</p><p class="text-[10px] text-slate-400">公里周期</p></div>'+
 
-      '<div class="flex-1 rounded-xl bg-slate-50 p-2 text-center dark:bg-slate-950"><p class="text-lg font-bold text-amber-600 dark:text-amber-300">'+(t.intervalDays||'—')+'</p><p class="text-[10px] text-slate-400">天数周期</p></div></div>'+
+      '<div class="flex-1 rounded-xl bg-slate-50 p-2 text-center dark:bg-neutral-950"><p class="text-lg font-bold text-amber-600 dark:text-amber-300">'+(t.intervalDays||'—')+'</p><p class="text-[10px] text-slate-400">天数周期</p></div></div>'+
 
       (t.note?'<p class="mt-2 text-[11px] text-slate-400">'+esc(t.note)+'</p>':'')+
 
@@ -2013,7 +2118,7 @@ function renderChart(){
 
     const yy=pt+ph*i/4;
 
-    svg+='<line x1="'+pl+'" y1="'+yy+'" x2="'+(W-pr)+'" y2="'+yy+'" class="stroke-slate-200 dark:stroke-slate-700" stroke-width="1"/>'+
+    svg+='<line x1="'+pl+'" y1="'+yy+'" x2="'+(W-pr)+'" y2="'+yy+'" class="stroke-slate-200 dark:stroke-neutral-700" stroke-width="1"/>'+
 
       '<text x="'+(pl-8)+'" y="'+(yy+4)+'" text-anchor="end" class="fill-slate-400 text-[10px]">'+fmtCompact(max*(4-i)/4)+'</text>';
 
@@ -2029,7 +2134,7 @@ function renderChart(){
 
     if(hr>0) svg+='<rect x="'+(x+2)+'" y="'+(pt+ph-hr)+'" width="'+bw+'" height="'+hr+'" rx="3" class="fill-amber-500"><title>维修 '+money(b.r)+'</title></rect>';
 
-    svg+='<text x="'+x+'" y="'+(H-16)+'" text-anchor="middle" class="fill-slate-500 text-[10px] dark:fill-slate-400">'+b.label+'</text>';
+    svg+='<text x="'+x+'" y="'+(H-16)+'" text-anchor="middle" class="fill-slate-500 text-[10px] dark:fill-neutral-400">'+b.label+'</text>';
 
   });
 
@@ -2039,21 +2144,21 @@ function renderChart(){
 
   const totalS=buckets.reduce((a,b)=>a+b.s,0), totalR=buckets.reduce((a,b)=>a+b.r,0);
 
-  box.innerHTML='<div><h2 class="text-lg font-bold">费用统计图表</h2><p class="text-xs text-slate-500 dark:text-slate-400">按月份或年份统计保养与维修支出</p></div>'+
+  box.innerHTML='<div><h2 class="text-lg font-bold">费用统计图表</h2><p class="text-xs text-slate-500 dark:text-neutral-400">按月份或年份统计保养与维修支出</p></div>'+
 
     '<div class="'+CARD+' p-4"><div class="mb-4 flex flex-wrap items-center justify-between gap-3">'+
 
-      '<div class="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">'+
+      '<div class="flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-neutral-800">'+
 
-        '<button onclick="state.chartMode=\'month\'; renderChart()" class="rounded-lg px-3 py-1.5 text-xs font-medium '+(mode==='month'?'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-300':'text-slate-500')+'">按月</button>'+
+        '<button onclick="state.chartMode=\'month\'; renderChart()" class="rounded-lg px-3 py-1.5 text-xs font-medium '+(mode==='month'?'bg-white text-indigo-600 shadow-sm dark:bg-neutral-900 dark:text-indigo-300':'text-slate-500')+'">按月</button>'+
 
-        '<button onclick="state.chartMode=\'year\'; renderChart()" class="rounded-lg px-3 py-1.5 text-xs font-medium '+(mode==='year'?'bg-white text-indigo-600 shadow-sm dark:bg-slate-900 dark:text-indigo-300':'text-slate-500')+'">按年</button>'+
+        '<button onclick="state.chartMode=\'year\'; renderChart()" class="rounded-lg px-3 py-1.5 text-xs font-medium '+(mode==='year'?'bg-white text-indigo-600 shadow-sm dark:bg-neutral-900 dark:text-indigo-300':'text-slate-500')+'">按年</button>'+
 
       '</div><select onchange="state.chartVehicle=this.value; renderChart()" class="'+INPUT+' !w-auto !py-1.5 !text-xs">'+vehicleOptions(true).map(o=>'<option value="'+esc(o[0])+'" '+(String(o[0])===String(state.chartVehicle)?'selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></div>'+
 
       svg+
 
-      '<div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">'+
+      '<div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs dark:border-neutral-800">'+
 
         '<div class="flex gap-4"><span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded bg-indigo-500"></span>保养 '+money(totalS)+'</span><span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded bg-amber-500"></span>维修 '+money(totalR)+'</span></div>'+
 
@@ -2068,66 +2173,37 @@ function renderChart(){
 /* ============================ 使用说明 ============================ */
 
 function renderHelp(){
-
   const box=document.getElementById('view-help'); if(!box) return;
-
-  box.innerHTML='<div><h2 class="text-lg font-bold">使用说明</h2><p class="text-xs text-slate-500 dark:text-slate-400">纯前端应用，所有数据只存在你当前使用的浏览器中</p></div>'+
-
+  box.innerHTML='<div><h2 class="text-lg font-bold">使用说明</h2><p class="text-xs text-slate-500 dark:text-neutral-400">纯前端应用，数据先存本机浏览器；开启云同步可跨设备</p></div>'+
     '<div class="grid gap-4 lg:grid-cols-2">'+
-
-      '<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">数据存储说明</h3><ul class="space-y-2 text-xs leading-6 text-slate-600 dark:text-slate-300">'+
-
-        '<li>· 数据保存在当前浏览器的 <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">localStorage</code> 中，刷新页面、关闭再打开都不会丢失。</li><li>· 首次打开为空白工作台；如需体验参考数据，可点击「载入演示数据」（会覆盖当前数据）。</li>'+
-
-        '<li>· 每次打开页面会<b>自动联网校准日期</b>（避免本机时间不准），日历与提醒倒计时均以校准后的日期为准；离线或联网失败时自动回退本机时间，点击工作台日期旁的刷新图标可手动重新校时。</li>'+
-
-        '<li>· 默认不上传服务器；开启云同步后，数据会写入你自己的 GitHub 私有仓库，可在手机和电脑间同步。</li>'+
-
-        '<li>· 清理浏览器站点数据、使用清理软件、重装浏览器都可能导致记录丢失，请务必定期备份。</li>'+
-
-        '<li>· 照片会自动压缩后以 base64 存入本地，数量过多可能占满浏览器存储配额（约 5MB），建议只保留关键票据和施工照片。</li>'+
-
-      '</ul></div>'+
-
-      '<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">导出备份与恢复</h3><ol class="space-y-2 text-xs leading-6 text-slate-600 dark:text-slate-300">'+
-
-        '<li>1. 点击右上角「导出备份」，下载一个 CSV 文件，包含车辆、保养、维修、保险、年检、模板和设置（含照片）。</li>'+
-
-        '<li>2. 换设备或清理数据前，把这个 CSV 文件保存到安全位置。</li>'+
-
-        '<li>3. 恢复时点击右上角「导入恢复」，选择该 CSV；确认后会<b>覆盖当前全部数据</b>。</li>'+
-
-        '<li>4. 在「保养记录」页可「导出筛选结果」，该文件只包含当前筛选出的记录，可再次导入追加。</li>'+
-
+      '<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">快速上手</h3><ol class="space-y-2 text-xs leading-6 text-slate-600 dark:text-neutral-300">'+
+        '<li>1. 底部「车辆」页 → 右上角「编辑档案」，填车型、车牌和里程表读数。</li>'+
+        '<li>2. 在「车辆 → 更多设置 → 周期模板」按自己的骑行强度调整机油、皮带等周期。</li>'+
+        '<li>3. 在「保养记录」登记每次保养；填了里程会自动更新车辆当前里程。</li>'+
+        '<li>4. 回「提醒」页看状态，几条待办一眼可见，红色即已超期。</li>'+
       '</ol></div>'+
-
-            '<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">云同步（可选）</h3>'+
-        '<ul class="space-y-2 text-xs leading-6 text-slate-600 dark:text-slate-300">'+
-        '<li>· 点右上角「云同步」图标，填 GitHub 用户名、私有仓库名和细粒度令牌即可开启；令牌只存本设备。</li>'+
-        '<li>· 数据以 <code class="rounded bg-slate-100 px-1 dark:bg-slate-800">data.json</code> 存在你自己的私有仓库，编辑后 2 秒自动上传，打开页面自动拉取。</li>'+
-        '<li>· 两端都修改过会弹窗让你选「用云端」或「用本地」，不会自动合并，避免记录被悄悄覆盖。</li>'+
+      '<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">保养记录小贴士</h3><ul class="space-y-2 text-xs leading-6 text-slate-600 dark:text-neutral-300">'+
+        '<li>· 选「换机油」时会自动带出这台车上次用的机油型号；你手改过就不会再被覆盖。</li>'+
+        '<li>· 用量单位是<b>毫升（ml）</b>，例如 1.2 升就填 1200。</li>'+
+        '<li>· 填了「下次提醒里程」就按里程提醒，留空则按周期模板里的周期推算。</li>'+
+        '<li>· 只有登记过的项目才会出现在提醒里，没登记过的不会自动冒出来。</li>'+
+        '<li>· 单条记录可在列表里点垃圾桶删除，有确认弹窗。</li>'+
+      '</ul></div>'+
+      '<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">云同步（可选）</h3><ul class="space-y-2 text-xs leading-6 text-slate-600 dark:text-neutral-300">'+
+        '<li>· 进「车辆 → 更多设置 → 云同步」，填 GitHub 用户名、私有仓库名和细粒度令牌即可开启；令牌只存本机。</li>'+
+        '<li>· 数据以 <code class="rounded bg-slate-100 px-1 dark:bg-neutral-800">data.json</code> 存在你自己的私有仓库，编辑后 2 秒自动上传，打开页面自动拉取。</li>'+
+        '<li>· 两端都改过会弹窗让你选「用云端」或「用本地」，不会自动合并，避免记录被悄悄覆盖。</li>'+
         '<li>· 令牌建议设 90 天有效期，到期重新生成并更新；清除配置不会删除云端数据。</li>'+
       '</ul></div>'+
-'<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">清理数据</h3><p class="mb-3 text-xs leading-6 text-slate-600 dark:text-slate-300">单条记录可在对应列表中点击垃圾桶图标删除，均有确认弹窗。若要彻底清空，请使用下方按钮（建议先导出备份）。</p>'+
-
-        '<div class="flex flex-wrap gap-2"><button class="'+BTN_D+'" onclick="clearAll()">'+ic('trash')+'清空所有数据</button><button class="'+BTN_G+'" onclick="loadDemo()">'+ic('refresh')+'载入演示数据</button></div></div>'+
-
-      '<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">快速上手</h3><ol class="space-y-2 text-xs leading-6 text-slate-600 dark:text-slate-300">'+
-
-        '<li>1. 先在「工作台 → 档案信息」填写摩托车型号、车牌与里程表读数；点击「档案信息」标题可收起或展开详情，状态会自动保存。</li>'+
-
-        '<li>2. 在「周期模板」按自己的骑行强度调整机油、滤芯、链条等周期。</li>'+
-
-        '<li>3. 每次保养后在「保养记录」登记；填写里程会自动更新车辆当前里程。</li>'+
-
-        '<li>4. 在工作台查看正常 / 预警 / 已过期三种提醒状态，红色即为需要处理。</li>'+
-
-      '</ol></div>'+
-
+      '<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">数据存储</h3><ul class="space-y-2 text-xs leading-6 text-slate-600 dark:text-neutral-300">'+
+        '<li>· 数据存在当前浏览器的 <code class="rounded bg-slate-100 px-1 dark:bg-neutral-800">localStorage</code> 里，刷新、关闭再打开都不会丢。</li>'+
+        '<li>· 清理站点数据、清理软件、重装浏览器都会导致记录丢失；换手机或清缓存前请先开启云同步。</li>'+
+        '<li>· 照片会压缩后以 base64 存本地，数量多会占满约 5MB 配额，建议只保留关键票据。</li>'+
+        '<li>· 每次打开会自动联网校准日期，离线或联网失败时回退本机时间。</li>'+
+        '<li>· 「更多设置 → 深色模式」可切换外观，选择会被记住。</li>'+
+      '</ul></div>'+
     '</div>'+
-
-    '<div class="'+CARD+' p-4 text-xs text-slate-500 dark:text-slate-400">当前存储占用约 <b>'+storageSize()+'</b>，数据版本 v1。</div>';
-
+    '<div class="'+CARD+' p-4 text-xs text-slate-500 dark:text-neutral-400">当前存储占用约 <b>'+storageSize()+'</b>，数据版本 v1。</div>';
 }
 
 function storageSize(){
@@ -2468,9 +2544,9 @@ function normalizeDB(d){
   ['vehicles','services','repairs','insurances','inspections','templates'].forEach(k=>{ if(!Array.isArray(out[k])) out[k]=base[k]; });
   out.templates=base.templates.map(def=>{
     const prev=out.templates.find(x=>x.id===def.id);
-    return prev?Object.assign({},def,{intervalKm:prev.intervalKm,intervalDays:prev.intervalDays,enabled:prev.enabled,note:prev.note||def.note}):Object.assign({},def);
+    return prev?Object.assign({},def,{intervalKm:prev.intervalKm,intervalDays:prev.intervalDays,enabled:prev.enabled,note:(/\u94fe\u6761/.test(prev.note||'')?def.note:(prev.note||def.note))}):Object.assign({},def);
   });
-  out.settings=Object.assign({},base.settings,out.settings||{});
+  migrateQtyToMl(out); out.settings=Object.assign({},base.settings,out.settings||{});
   out.version=1;
   return out;
 }
@@ -2517,10 +2593,10 @@ function showCloudConflict(cloudData,revC,reason){
   const root=document.getElementById('modalRoot');
   root.innerHTML=
     '<div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"></div>'+
-    '<div class="relative mx-auto my-4 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:my-10">'+
-      '<div class="border-b border-slate-200 px-5 py-3.5 dark:border-slate-800"><h3 class="text-sm font-bold sm:text-base">云同步冲突：请选择保留哪一侧</h3></div>'+
+    '<div class="relative mx-auto my-4 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 sm:my-10">'+
+      '<div class="border-b border-slate-200 px-5 py-3.5 dark:border-neutral-800"><h3 class="text-sm font-bold sm:text-base">云同步冲突：请选择保留哪一侧</h3></div>'+
       '<div class="space-y-4 p-5">'+
-        '<p class="text-xs leading-6 text-slate-500 dark:text-slate-400">'+esc(reason)+'。本工具不会自动合并记录，请选一侧覆盖另一侧；建议先点「导出备份」再操作。</p>'+
+        '<p class="text-xs leading-6 text-slate-500 dark:text-neutral-400">'+esc(reason)+'。本工具不会自动合并记录，请选一侧覆盖另一侧；选之前建议先看清两边数据。</p>'+
         '<div class="grid gap-3 sm:grid-cols-2">'+
           '<div class="'+CARD+' p-3"><h4 class="text-xs font-bold">云端数据</h4><p class="mt-2 text-xs text-slate-500">'+cnt(cloudData)+' 条记录 · 版本 '+revC+'</p>'+
             '<button type="button" class="'+BTN_P+' mt-3 w-full" onclick="cloudChoose(\'cloud\')">用云端覆盖本地</button></div>'+
@@ -2614,7 +2690,7 @@ function openCloudPanel(){
       field('GitHub 用户名','owner',c.owner,true,'例如 your-name')+
       field('私有仓库名','repo',c.repo,true,'例如 moto-data')+
       field('细粒度令牌','token',c.token,true,'github_pat_...','password')+
-      '<div class="text-xs leading-6 text-slate-500 dark:text-slate-400">当前状态：<b>'+esc(CLOUD.status)+'</b><br>最近同步：'+esc(last)+'<br>未同步改动：'+(CLOUD.state.localDirty?'有':'无')+'</div>'+
+      '<div class="text-xs leading-6 text-slate-500 dark:text-neutral-400">当前状态：<b>'+esc(CLOUD.status)+'</b><br>最近同步：'+esc(last)+'<br>未同步改动：'+(CLOUD.state.localDirty?'有':'无')+'</div>'+
       '<div class="flex flex-wrap gap-2"><button type="button" class="'+BTN_G+'" onclick="cloudManualSync()">'+ic('refresh')+'立即同步</button>'+
       '<button type="button" class="'+BTN_G+'" onclick="cloudClearCfg()">清除配置</button></div>'+
       '<p class="text-[11px] leading-5 text-slate-400">首次使用：新建私有仓库 → 生成 Fine-grained token（只授权该仓库、Contents 读写、90 天）→ 填在上面保存。两个设备填同一组配置即可同步。</p>',
@@ -2650,6 +2726,145 @@ function initCloud(){
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&CLOUD.cfg) cloudPull(false); });
 }
 
+
+/* ============================ iCar 风格 App 视图 ============================ */
+const BIKE_LINE='<g stroke-width="1.3"><circle cx="5.8" cy="17.2" r="2.9"/><path d="M2.8 15.2C3.1 12.6 4.8 11.3 6.6 11.3c1.2 0 2.1.4 2.7 1"/><path d="M9.4 7.6 6.9 12.5"/><path d="M9.4 5.4v8.6c0 1.5.6 2.3 2 2.3h2.4"/><path d="M8 6.7h3.2"/><path d="M9.4 5.4v-1.1h1"/><rect x="13.8" y="9.3" width="4.8" height="2" rx="1"/><path d="M14 16.3v-2.6a.6.6 0 0 1 .6-.6h2.2a3.2 3.2 0 0 1 3.2 3.2h-1.8"/><path d="M16.4 16.3a2.4 2.4 0 0 0 4.8 0"/></g>';
+const APP_TABS = [
+  ['home','提醒','bell'],
+  ['garage','车辆','motorcycle']
+];
+
+function renderBottomTabs(){
+  const nav=document.getElementById('bottomTabs'); if(!nav) return;
+  nav.querySelectorAll('button').forEach(b=>{
+    const tab=b.dataset.tab;
+    const def=APP_TABS.find(t=>t[0]===tab);
+    const holder=b.querySelector('[data-ico]');
+    if(holder && def) holder.innerHTML=ic(def[2],'');
+  });
+}
+
+// 保养进度条：复用提醒引擎里的周期/里程项，做成 iCar 风格的柱状进度
+function itemColor(r){
+  const t=r.title||'';
+  if(t.includes('机油')) return '#F59E0B';
+  if(t.includes('齿轮油')) return '#8B5CF6';
+  if(t.includes('空滤')||t.includes('空气滤')) return '#3B82F6';
+  if(t.includes('传动')||t.includes('链条')) return '#06B6D4';
+  if(t.includes('刹车')) return '#F43F5E';
+  if(t.includes('轮胎')) return '#64748B';
+  if(t.includes('保险')) return '#10B981';
+  if(t.includes('年检')) return '#6366F1';
+  return '#0EA5E9';
+}
+function itemShortName(r){
+  return (r.title||'').replace(' · 双预警','').replace(/ 下次保养$/,'');
+}
+function progressCard(r){
+  const color=itemColor(r);
+  const pct=Math.max(3,Math.min(100,Math.round(r.progress*100)));
+  const left = r.kind==='里程'
+    ? (r.detail.match(/还差 ([\d,]+) km/)||[])[1]
+    : null;
+  const statusDot = r.status==='expired' ? 'bg-rose-500' : r.status==='warning' ? 'bg-amber-400' : 'bg-emerald-500';
+  return '<div class="flex flex-col items-center gap-2">'+
+      '<div class="relative h-28 w-12 overflow-hidden rounded-xl border-2 bg-white dark:bg-neutral-800" style="border-color:'+color+'40">'+
+        '<div class="absolute bottom-0 left-0 right-0 transition-all duration-500" style="height:'+pct+'%;background:'+color+'"></div>'+
+        '<span class="absolute right-0 top-0 h-2.5 w-2.5 rounded-full '+statusDot+'" style="box-shadow:0 0 0 2px #fff"></span>'+
+      '</div>'+
+      '<div class="text-center"><p class="text-xs font-medium text-slate-700 dark:text-neutral-200">'+esc(itemShortName(r))+'</p>'+
+      '<p class="text-[10px] text-slate-400">'+(left?'剩余 '+left+' km':r.detail.split(' · ')[0])+'</p></div>'+
+    '</div>';
+}
+
+function renderHome(){
+  const box=document.getElementById('view-home'); if(!box) return;
+  const v=currentVehicle();
+  const rems=computeReminders();
+  const cycles=rems.filter(r=>r.kind==='周期'||r.kind==='里程').slice(0,4);
+  const urgent=rems.filter(r=>r.status!=='normal');
+  const odo=v?currentOdo(v):0;
+
+  const vcard = v
+    ? '<div class="'+CARD+' p-4"><div class="flex items-center justify-between">'+
+        '<div><p class="text-base font-bold text-slate-800 dark:text-neutral-100">'+esc(v.model)+'</p>'+
+        '<p class="mt-0.5 text-xs text-slate-400">'+fmtNum(odo)+' km</p></div>'+
+        '<span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-neutral-900 via-black to-neutral-900 ring-1 ring-[#C9A227]/70" style="color:#E8C36A">'+
+        '<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="color:#E8C36A">'+BIKE_LINE+'</svg></span>'+
+      '</div>'+
+      '<button type="button" onclick="state.preselectVehicle=state.scopeVehicle; serviceForm()" class="'+BTN_P+' mt-3 !w-full !py-2.5">'+ic('plus')+'新增保养记录</button>'+
+      (urgenLine(urgent))+
+      '</div>'
+    : '<div class="'+CARD+' p-5 text-center"><p class="text-sm text-slate-500 dark:text-neutral-400">还没有车辆档案</p>'+
+      '<button class="'+BTN_P+' mt-3" onclick="editProfile()">'+ic('plus')+'填写档案信息</button></div>';
+
+  box.innerHTML=
+    '<div class="flex items-center justify-between"><h1 class="text-lg font-bold">保养记录</h1>'+
+      '<button onclick="syncNetDate(true)" title="重新校时" class="text-xs text-slate-400">'+ic('refresh','h-4 w-4')+'</button></div>'+
+    vcard+
+    '<div class="'+CARD+' p-4"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold">保养记录</h3>'+
+      '<span class="text-[11px] text-slate-400">'+todayStr()+'</span></div>'+
+      '<div class="space-y-2">'+(rems.length?rems.map(reminderRow).join(''):emptyState('暂无提醒，先填写档案信息吧'))+'</div></div>'+
+    '';
+}
+function urgenLine(urgent){
+  if(!urgent.length) return '';
+  return '<div class="mt-3 rounded-lg bg-amber-50 p-2 text-center text-xs text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">'+ic('alert','mr-1 inline h-3 w-3')+urgent.length+' 项需要处理</div>';
+}
+
+function renderGarage(){
+  const box=document.getElementById('view-garage'); if(!box) return;
+  const v=currentVehicle();
+  const odo=v?currentOdo(v):0;
+  const svcCount=v?DB.services.filter(s=>s.vehicleId===v.id).length:0;
+
+  const quick=[
+    ['services','保养记录','wrench'],
+    ['policies','保险年检','shield']
+  ];
+  const recent=[...DB.services].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
+
+  box.innerHTML=
+    '<div class="flex items-center justify-between"><h1 class="text-lg font-bold">车辆</h1>'+
+      '<button onclick="editProfile()" class="text-xs font-medium text-indigo-600 dark:text-indigo-400">编辑档案</button></div>'+
+    (v?'<div class="'+CARD+' p-4"><div class="flex items-center gap-3">'+
+        '<span class="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-neutral-900 via-black to-neutral-900 ring-1 ring-[#C9A227]/70" style="color:#E8C36A"><svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="color:#E8C36A">'+BIKE_LINE+'</svg></span>'+
+        '<div class="min-w-0"><p class="truncate text-base font-bold">'+esc(v.model)+'</p>'+
+        '<p class="text-xs text-slate-400">'+(v.plate?esc(v.plate)+' · ':'')+fmtNum(odo)+' km</p></div></div>'+
+        '<div class="mt-4 grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 pt-3 text-center dark:divide-neutral-800 dark:border-neutral-800">'+
+          '<div><p class="text-base font-bold">'+fmtNum(odo)+'</p><p class="text-[10px] text-slate-400">当前里程</p></div>'+
+          '<div><p class="text-base font-bold">'+svcCount+'</p><p class="text-[10px] text-slate-400">保养记录</p></div>'+
+          '<div><p class="text-base font-bold">'+DB.templates.filter(t=>t.enabled!==false).length+'</p><p class="text-[10px] text-slate-400">保养项目</p></div>'+
+        '</div></div>'
+      :'<div class="'+CARD+' p-5 text-center"><p class="text-sm text-slate-500">还没有车辆档案</p><button class="'+BTN_P+' mt-3" onclick="editProfile()">'+ic('plus')+'填写档案信息</button></div>')+
+    '<div class="grid grid-cols-2 gap-2">'+quick.map(q=>
+      '<button onclick="go(\''+q[0]+'\')" class="'+CARD+' flex flex-col items-center gap-2 p-3 text-xs font-medium">'+ic(q[2],'h-5 w-5 text-indigo-500')+q[1]+'</button>').join('')+'</div>'+
+    '<div class="'+CARD+' overflow-hidden"><div class="border-b border-slate-100 px-4 py-3 text-sm font-bold dark:border-neutral-800">更多设置</div>'+
+      moreMenuRows()+'</div>'+
+    '<p class="pt-1 text-center text-[11px] text-slate-400">数据存于本机与你的私有仓库</p>';
+}
+
+function moreMenuRows(){
+  const dark=DB.settings.theme==='dark';
+  const rows=[
+    ['云同步','openCloudPanel()','cloud','green'],
+    ['周期模板',"go('templates')",'clock','blue'],
+    [dark?'浅色模式':'深色模式','toggleTheme()',dark?'sun':'moon','gray'],
+    ['使用说明',"go('help')",'help','gray']
+  ];
+  const toneCls={green:'text-emerald-500',blue:'text-indigo-500',gray:'text-slate-500',amber:'text-amber-500',red:'text-rose-600'};
+  return rows.map(r=>'<button onclick="'+r[1]+'" class="flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3.5 text-left text-sm last:border-0 dark:border-neutral-800">'+
+    '<span class="'+toneCls[r[3]]+'">'+ic(r[2],'h-5 w-5')+'</span><span class="flex-1">'+r[0]+'</span>'+ic('chevron','h-4 w-4 -rotate-90 text-slate-300')+'</button>').join('');
+}
+
+// 把老视图映射到 App：进入子页面后底部 Tab 不高亮，显示返回提示由顶部处理
+const APP_VIEW_SET = new Set(['home','garage','more']);
+
+function renderApp(){
+  renderHome(); renderGarage();
+  renderBottomTabs();
+}
+
 /* ============================ 总渲染 & 启动 ============================ */
 
 function renderAll(){
@@ -2659,16 +2874,18 @@ function renderAll(){
   renderDash(); renderServices(); renderRepairs();
 
   renderPolicies(); renderTemplates(); renderChart(); renderHelp();
+  if(typeof renderApp==='function') renderApp();
 
 }
 
 renderNav();
 
 renderAll();
+renderApp();
 
 if(!localStorage.getItem(STORE_KEY)) saveDB();
 
-go('dash');
+go('home');
 
 syncNetDate(false);
 initCloud();
