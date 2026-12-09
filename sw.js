@@ -1,4 +1,4 @@
-const CACHE = 'moto-workbench-v3-cloud';
+const CACHE = 'moto-workbench-v4-cloud';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-180.png'
