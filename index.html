@@ -2382,7 +2382,7 @@ async function cloudPull(manual){
   }finally{ CLOUD.busy=false; }
 }
 function openCloudPanel(){
-  const c=CLOUD.cfg||{owner:'',repo:'',token:''};
+  const c=CLOUD.cfg||{owner:'xin79bigboy',repo:'moto-data',token:''};
   const last=CLOUD.state.lastSyncAt?new Date(CLOUD.state.lastSyncAt).toLocaleString('zh-CN'):'从未';
   openModal({
     title:'云同步设置（GitHub 私有仓库）', submitText:'保存并连接',
