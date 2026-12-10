@@ -1052,6 +1052,13 @@ const STATUS = {
 
 };
 
+// 按天数计算进度：已过天数 / 总天数（保险用起止日期，年检用上次年检日期，缺省按 1 年）
+function periodProgress(startStr,endStr){
+  const end=daysUntil(endStr);
+  const total=Math.max(1, startStr?end-daysUntil(startStr):365);
+  const used=Math.max(0, startStr?-daysUntil(startStr):total-end);
+  return {p:end<=0?1:Math.min(1,used/total),used:Math.min(used,total),total:total};
+}
 function computeReminders(){
 
   const out=[];
@@ -1073,16 +1080,15 @@ function computeReminders(){
     DB.insurances.filter(i=>i.vehicleId===v.id).forEach(i=>{
 
       if(!i.endDate) return;
+      const pr=periodProgress(i.startDate,i.endDate);
 
       const d=daysUntil(i.endDate);
 
       const st=d<0?'expired':d<=warnDays?'warning':'normal';
 
       out.push({kind:'保险',dedupeKey:'ins:'+v.id,recency:i.endDate,title:(i.company||'车辆保险')+' 到期',status:st,vehicle:v,
-
-        detail:'到期日 '+i.endDate+' · '+(d<0?'已过期 '+(-d)+' 天':'剩余 '+d+' 天'),
-
-        progress:clamp(d<=0?1:1-d/(warnDays*3),0,1), sort:d});
+        detail:'到期日 '+i.endDate+' · '+(d<0?'已过期 '+(-d)+' 天':'剩余 '+d+' 天')+' · 已过 '+pr.used+'/'+pr.total+' 天',
+        progress:pr.p, sort:d});
 
     });
 
@@ -1091,16 +1097,15 @@ function computeReminders(){
     DB.inspections.filter(i=>i.vehicleId===v.id).forEach(i=>{
 
       if(!i.expiryDate) return;
+      const pr=periodProgress(i.lastDate,i.expiryDate);
 
       const d=daysUntil(i.expiryDate);
 
       const st=d<0?'expired':d<=warnDays?'warning':'normal';
 
       out.push({kind:'年检',dedupeKey:'insp:'+v.id,recency:i.expiryDate,title:'车辆年检到期',status:st,vehicle:v,
-
-        detail:'到期日 '+i.expiryDate+' · '+(d<0?'已过期 '+(-d)+' 天':'剩余 '+d+' 天'),
-
-        progress:clamp(d<=0?1:1-d/(warnDays*3),0,1), sort:d});
+        detail:'到期日 '+i.expiryDate+' · '+(d<0?'已过期 '+(-d)+' 天':'剩余 '+d+' 天')+' · 已过 '+pr.used+'/'+pr.total+' 天',
+        progress:pr.p, sort:d});
 
     });
 
@@ -1206,9 +1211,9 @@ function reminderRow(r){
 
       '<div class="min-w-0">'+
 
-        '<div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold">'+esc(r.title)+'</span><span class="rounded-md px-1.5 py-0.5 text-[10px] font-medium '+s.badge+'">'+s.label+'</span><span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">'+esc(r.kind)+'</span></div>'+
+        '<div class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="min-w-0 break-words text-sm font-semibold leading-snug">'+esc(r.title)+'</span><span class="rounded-md px-1.5 py-0.5 text-[10px] font-medium '+s.badge+'">'+s.label+'</span><span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">'+esc(r.kind)+'</span></div>'+
 
-        '<p class="mt-0.5 truncate text-xs text-slate-500 dark:text-neutral-400">'+esc(r.vehicle.model)+' · '+esc(r.detail)+'</p>'+
+        '<p class="mt-1 break-words whitespace-normal text-xs leading-relaxed text-slate-500 dark:text-neutral-400">'+esc(r.vehicle.model)+' · '+esc(r.detail)+'</p>'+
 
       '</div>'+
 
