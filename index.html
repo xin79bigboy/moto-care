@@ -615,6 +615,14 @@ function migrateQtyToMl(d){
   return d;
 }
 
+function migrateSvcFields(d){
+  // 历史修正：机油型号/用量只属于「换机油」，其他类型残留的一律清空（旧版隐藏字段会带出并保存）
+  (Array.isArray(d&&d.services)?d.services:[]).forEach(s=>{
+    if(s && s.type!=='oil'){ if(s.model) s.model=''; if(s.qty!=='') s.qty=''; }
+  });
+  return d;
+}
+
 function loadDB(){
 
   try{
@@ -639,7 +647,7 @@ function loadDB(){
 
     });
 
-    migrateQtyToMl(d); d.settings = Object.assign({}, base.settings, d.settings||{});
+    migrateQtyToMl(d); migrateSvcFields(d); d.settings = Object.assign({}, base.settings, d.settings||{});
 
     d.version = 1;
 
@@ -1646,7 +1654,7 @@ function serviceForm(id){
 
       selectField('车辆','vehicleId',vehicleOptions(),preset,true).replace('<select name="vehicleId"','<select name="vehicleId" id="svcVehicle" onchange="syncServiceFields()"')+
 
-      selectField('保养类型','type',SERVICE_TYPES,t,true).replace('<select name="type"','<select name="type" id="svcType" onchange="syncServiceFields()"')+
+      selectField('保养类型','type',SERVICE_TYPES,t,true).replace('<select name="type"','<select name="type" id="svcType" onchange="syncServiceFields(1)"')+
 
       field('保养日期','date',s?.date||todayStr(),true,'','date')+
 
@@ -1704,9 +1712,9 @@ function serviceForm(id){
 
         shop:String(fd.get('shop')||'').trim(),nextRemindOdo:fd.get('nextRemindOdo')===''?'':Number(fd.get('nextRemindOdo')),
 
-        model:String(fd.get('model')||'').trim(),qty:fd.get('qty')===''?'':Number(fd.get('qty')),
+        model:type==='oil'?String(fd.get('model')||'').trim():'',qty:type==='oil'?(fd.get('qty')===''?'':Number(fd.get('qty'))):'',
 
-        partName:String(fd.get('partName')||'').trim(),spec:String(fd.get('spec')||'').trim(),
+        partName:(type==='oil'||type==='chain'||type==='other')?'':String(fd.get('partName')||'').trim(),spec:(type==='oil'||type==='chain'||type==='other')?'':String(fd.get('spec')||'').trim(),
 
         note:String(fd.get('note')||'').trim(),photos:modalPhotos.slice()};
 
@@ -1763,19 +1771,20 @@ function fuelForm(id){
   });
 }
 
-function syncServiceFields(){
-
+function syncServiceFields(fromUser){
   const sel=document.getElementById('svcType'); if(!sel) return;
-
   const t=sel.value;
-
   const oil=document.getElementById('oilBox'), part=document.getElementById('partBox');
-
   if(oil) oil.style.display=t==='oil'?'grid':'none';
-
   if(part) part.style.display=t==='oil'||t==='chain'||t==='other'?'none':'grid';
-  // 机油保养时，型号留空则自动带出该车上一次的机油型号（手输过就不再覆盖）
   const mf=document.getElementById('mf');
+  // 非机油类型：清空隐藏着的机油型号/用量，避免跟着记录一起保存
+  if(mf && fromUser && t!=='oil'){
+    const mi=mf.querySelector('[name="model"]'), qi=mf.querySelector('[name="qty"]');
+    if(mi){ mi.value=''; mi.dataset.auto=''; }
+    if(qi) qi.value='';
+  }
+  // 机油保养时，型号留空则自动带出该车上一次的机油型号（手输过就不再覆盖）
   if(mf && t==='oil'){
     const mi=mf.querySelector('[name="model"]'), vs=mf.querySelector('[name="vehicleId"]');
     if(mi && vs){
@@ -1790,7 +1799,6 @@ function syncServiceFields(){
       }
     }
   }
-
 }
 
 function viewPhotos(id){
@@ -2587,7 +2595,7 @@ function normalizeDB(d){
     const prev=out.templates.find(x=>x.id===def.id);
     return prev?Object.assign({},def,{intervalKm:prev.intervalKm,intervalDays:prev.intervalDays,enabled:prev.enabled,note:(/\u94fe\u6761/.test(prev.note||'')?def.note:(prev.note||def.note))}):Object.assign({},def);
   });
-  migrateQtyToMl(out); out.settings=Object.assign({},base.settings,out.settings||{});
+  migrateQtyToMl(out); migrateSvcFields(out); out.settings=Object.assign({},base.settings,out.settings||{});
   out.version=1;
   return out;
 }
