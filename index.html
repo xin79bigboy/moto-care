@@ -407,7 +407,7 @@ const SERVICE_TYPES = [
 
 ];
 
-const typeName = k => (SERVICE_TYPES.find(t=>t[0]===k)||[k,k])[1];
+const typeName = k => k==='fuel' ? '加油' : (SERVICE_TYPES.find(t=>t[0]===k)||[k,k])[1];
 
 
 
@@ -432,6 +432,7 @@ const ICONS = {
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .8-1.5 1.3-1.5 2.5M12 17h.01"/>',
 
   plus:'<path d="M12 5v14M5 12h14"/>',
+  fuel:'<path d="M13 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M10.5 14.2a1.5 1.5 0 0 0 3 0"/>',
 
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
 
@@ -1193,12 +1194,31 @@ function computeReminders(){
   })();
   const rank={expired:0,warning:1,normal:2};
 
-  out.sort((a,b)=>rank[a.status]-rank[b.status]||a.sort-b.sort);
+  // 加油记录：每辆车只取最新一条，作为最近记录固定排在最前
+  vehicles.forEach(v=>{
+    const recs=DB.services.filter(s=>s.vehicleId===v.id&&s.type==='fuel'&&s.date)
+      .sort((a,b)=>String(b.date).localeCompare(String(a.date))||(Number(b.odo)||0)-(Number(a.odo)||0));
+    const f=recs[0]; if(!f) return;
+    const L=(Number(f.liters)||0).toFixed(2);
+    out.push({kind:'加油',title:'加油',status:'normal',fuel:true,vehicle:v,
+      qtyText:L+' L',
+      detail:f.date+' · 里程 '+fmtNum(f.odo)+' km · '+L+' L',
+      progress:0,sort:-1});
+  });
+
+  const grp=r=>r.fuel?0:((r.kind==='保险'||r.kind==='年检')?2:1);
+  out.sort((a,b)=>grp(a)-grp(b)||rank[a.status]-rank[b.status]||a.sort-b.sort);
 
   return out;
 
 }
 
+// 提醒详情里把「目标 9,200 km / 下次 7,400 km」的数字提亮成金色
+function hlDetail(s){
+  const t=esc(s);
+  return t.replace(/(目标|下次|里程)(\s*)([\d,]+)(\s*km)/g,
+    '<span class="font-semibold text-[#A67C00] dark:text-[#E8C36A]">$1$2$3$4</span>');
+}
 function reminderRow(r){
 
   const s=STATUS[r.status];
@@ -1211,15 +1231,15 @@ function reminderRow(r){
 
       '<div class="min-w-0">'+
 
-        '<div class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="min-w-0 break-words text-sm font-semibold leading-snug">'+esc(r.title)+'</span><span class="rounded-md px-1.5 py-0.5 text-[10px] font-medium '+s.badge+'">'+s.label+'</span><span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">'+esc(r.kind)+'</span></div>'+
+        '<div class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="min-w-0 break-words text-sm font-semibold leading-snug">'+esc(r.title)+'</span>'+(r.fuel?'':'<span class="rounded-md px-1.5 py-0.5 text-[10px] font-medium '+s.badge+'">'+s.label+'</span>')+''+(r.fuel?'':'<span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-500 dark:bg-neutral-800 dark:text-neutral-400">'+esc(r.kind)+'</span>')+'</div>'+
 
-        '<p class="mt-1 break-words whitespace-normal text-xs leading-relaxed text-slate-500 dark:text-neutral-400">'+esc(r.vehicle.model)+' · '+esc(r.detail)+'</p>'+
+        '<p class="mt-1 break-words whitespace-normal text-xs leading-relaxed text-slate-500 dark:text-neutral-400">'+esc(r.vehicle.model)+' · '+hlDetail(r.detail)+'</p>'+
 
       '</div>'+
 
     '</div>'+
 
-    '<div class="flex items-center gap-3 sm:w-56"><div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-neutral-800"><div class="h-full rounded-full '+s.bar+'" style="width:'+Math.round(r.progress*100)+'%"></div></div><span class="w-9 text-right text-[11px] text-slate-400">'+Math.round(r.progress*100)+'%</span></div>'+
+    (r.fuel?'<div class="flex items-center justify-end sm:w-56"><span class="text-sm font-semibold text-[#A67C00] dark:text-[#E8C36A]">'+esc(r.qtyText||'')+'</span></div>':'<div class="flex items-center gap-3 sm:w-56"><div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-neutral-800"><div class="h-full rounded-full '+s.bar+'" style="width:'+Math.round(r.progress*100)+'%"></div></div><span class="w-9 text-right text-[11px] text-slate-400">'+Math.round(r.progress*100)+'%</span></div>')+
 
   '</div>';
 
@@ -1374,7 +1394,7 @@ function renderDash(){
 
     '<div class="grid gap-4 lg:grid-cols-3">'+
 
-      '<div class="'+CARD+' p-4 lg:col-span-2"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold">保养记录</h3></div>'+
+      '<div class="'+CARD+' p-4 lg:col-span-2"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold">最近保养</h3></div>'+
 
         '<div class="space-y-2">'+(rems.length?rems.slice(0,6).map(reminderRow).join(''):emptyState('暂无提醒，先填写档案信息吧'))+'</div></div>'+
 
@@ -1571,57 +1591,34 @@ function setSvcType(k){
 }
 
 function renderServices(){
-
   const box=document.getElementById('view-services'); if(!box) return;
-
   const list=filteredServices();
-
-  const sum=list.reduce((a,s)=>a+(Number(s.cost)||0),0);
-
   const f=state.filters;
-
+  const plate=id=>{const v=DB.vehicles.find(x=>x.id===id); return v?(v.plate||v.model):'—';};
   box.innerHTML=
-
-    '<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">保养记录</h2><p class="text-xs text-slate-500 dark:text-neutral-400">共 '+list.length+' 条 · 合计 '+money(sum)+'</p></div>'+
-
-      '<div class="flex flex-wrap gap-2"><button class="'+BTN_G+'" onclick="exportFiltered()">'+ic('download')+'导出筛选结果</button><button class="'+BTN_P+'" onclick="state.preselectVehicle=\'all\'; serviceForm()">'+ic('plus')+'新增记录</button></div></div>'+
-
+    '<div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-bold">保养记录</h2><p class="text-xs text-slate-500 dark:text-neutral-400">共 '+list.length+' 条</p></div>'+
+      '<div class="flex gap-2"><button class="'+BTN_G+' !px-2.5 !py-1.5 text-xs" onclick="exportFiltered()">'+ic('download','h-4 w-4')+'导出</button><button class="'+BTN_P+' !px-2.5 !py-1.5 text-xs" onclick="state.preselectVehicle=\'all\'; serviceForm()">'+ic('plus','h-4 w-4')+'新增记录</button></div></div>'+
     '<div class="'+CARD+' p-3"><div class="flex flex-wrap gap-1.5">'+
-
-      [['all','全部']].concat(SERVICE_TYPES.filter(t=>!['oilFilter','chain','spark','tire','brake'].includes(t[0]))).map(o=>{
-
+      [['all','全部']].concat(SERVICE_TYPES.filter(t=>!['oilFilter','chain','spark','tire','brake'].includes(t[0]))).concat([['fuel','加油']]).map(o=>{
         const on=String(f.type)===String(o[0]);
-
         return '<button onclick="setSvcType(\''+o[0]+'\')" class="rounded-lg px-2.5 py-1.5 text-xs font-medium transition '+(on?'bg-indigo-600 text-white shadow-sm':'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700')+'">'+o[1]+'</button>';
-
       }).join('')+
-
     '</div></div>'+
-
-    (list.length?'<div class="'+CARD+' overflow-x-auto"><table class="w-full min-w-[900px] text-left text-xs"><thead class="bg-slate-50 text-slate-500 dark:bg-neutral-950 dark:text-neutral-400"><tr>'+
-
-      ['日期','车辆','类型','里程','费用','型号/规格','门店','下次提醒','照片','操作'].map(h=>'<th class="whitespace-nowrap px-3 py-3 font-medium">'+h+'</th>').join('')+'</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-neutral-800">'+
-
-      list.map(s=>'<tr class="hover:bg-slate-50/70 dark:hover:bg-neutral-800/40">'+
-
-        '<td class="whitespace-nowrap px-3 py-3">'+esc(s.date)+'</td><td class="whitespace-nowrap px-3 py-3">'+esc(vlabel(s.vehicleId))+'</td>'+
-
-        '<td class="whitespace-nowrap px-3 py-3"><span class="rounded-lg bg-indigo-50 px-2 py-1 font-medium text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">'+esc(typeName(s.type))+'</span></td>'+
-
-        '<td class="whitespace-nowrap px-3 py-3">'+fmtNum(s.odo)+' km</td><td class="whitespace-nowrap px-3 py-3 font-semibold">'+money(s.cost)+'</td>'+
-
-        '<td class="max-w-[160px] truncate px-3 py-3" title="'+esc(s.model||s.spec||s.partName||'')+'">'+esc(s.model||s.spec||s.partName||'—')+'</td>'+
-
-        '<td class="max-w-[140px] truncate px-3 py-3">'+esc(s.shop||'—')+'</td>'+
-
-        '<td class="whitespace-nowrap px-3 py-3">'+(s.nextRemindOdo?fmtNum(s.nextRemindOdo)+' km':'—')+'</td>'+
-
-        '<td class="px-3 py-3">'+(s.photos&&s.photos.length?'<button onclick="viewPhotos(\''+s.id+'\')" class="font-medium text-indigo-600 hover:underline dark:text-indigo-300">'+s.photos.length+' 张</button>':'—')+'</td>'+
-
-        '<td class="whitespace-nowrap px-3 py-3"><div class="flex gap-1"><button onclick="serviceForm(\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-neutral-800" title="编辑">'+ic('edit')+'</button><button onclick="delRecord(\'services\',\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10" title="删除">'+ic('trash')+'</button></div></td></tr>')
-
-      .join('')+'</tbody></table></div>':emptyState('没有符合条件的保养记录'));
-
+    (list.length?'<div class="'+CARD+' overflow-hidden">'+list.map(s=>
+      '<div class="flex items-start gap-2 border-b border-slate-100 px-3 py-2.5 last:border-0 dark:border-neutral-800">'+
+        '<div class="min-w-0 flex-1">'+
+          '<div class="flex flex-wrap items-center gap-x-2 gap-y-1">'+
+            '<span class="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">'+esc(typeName(s.type))+'</span>'+
+            '<span class="text-[11px] text-slate-400 dark:text-neutral-400">'+esc(s.date)+'</span>'+
+            '<span class="text-[11px] text-slate-400 dark:text-neutral-400">'+esc(plate(s.vehicleId))+'</span>'+
+          '</div>'+
+          '<div class="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">'+
+            '<span class="shrink-0 text-sm font-semibold text-slate-800 dark:text-neutral-100">'+fmtNum(s.odo)+' km</span>'+
+            '<span class="min-w-0 break-words text-xs leading-relaxed text-slate-500 dark:text-neutral-400">'+(s.type==='fuel'?(Number(s.liters)||0).toFixed(2)+' L':esc([s.model,s.partName,s.spec].filter(Boolean).join(' · ')))+'</span>'+
+          '</div>'+
+        '</div>'+
+        '<div class="flex shrink-0 gap-0.5"><button onclick="editService(\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-neutral-800" title="编辑">'+ic('edit')+'</button><button onclick="delRecord(\'services\',\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10" title="删除">'+ic('trash')+'</button></div>'+
+      '</div>').join('')+'</div>':emptyState('没有符合条件的保养记录'));
 }
 
 function lastOilModel(vehicleId){
@@ -1725,6 +1722,45 @@ function serviceForm(id){
 
   });
 
+}
+
+function editService(id){
+  const s=DB.services.find(x=>x.id===id);
+  return (s&&s.type==='fuel')?fuelForm(id):serviceForm(id);
+}
+
+function fuelForm(id){
+  if(!DB.vehicles.length){ toast('请先填写档案信息','error'); return; }
+  const s=id?DB.services.find(x=>x.id===id):null;
+  const preset=state.preselectVehicle&&state.preselectVehicle!=='all'?state.preselectVehicle:(s?.vehicleId||(state.scopeVehicle!=='all'?state.scopeVehicle:DB.vehicles[0].id));
+  state.preselectVehicle=null;
+  const body=
+    '<div class="grid gap-4 sm:grid-cols-2">'+
+      selectField('车辆','vehicleId',vehicleOptions(),preset,true)+
+      field('加油时间','date',s?.date||todayStr(),true,'','date')+
+      field('当前里程（km）','odo',s?.odo??currentOdo(DB.vehicles.find(v=>v.id===preset)||DB.vehicles[0]),true,'','number','min="0" step="1"')+
+      field('加油容量（升）','liters',s?.liters??'',true,'如：4.85','number','min="0" step="0.01"')+
+    '</div>'+areaField('备注','note',s?.note||'','可选，如 95# 加满');
+  openModal({
+    title:s?'编辑加油记录':'加油记录', wide:true, body,
+    photos:s?.photos||[],
+    onSubmit(fd){
+      if(!fd.get('vehicleId')) throw new Error('请选择车辆');
+      if(!fd.get('date')) throw new Error('请选择加油时间');
+      const odo=Number(fd.get('odo'));
+      if(!Number.isFinite(odo)||odo<0) throw new Error('里程必须为不小于 0 的数字');
+      const L=Number(fd.get('liters'));
+      if(!Number.isFinite(L)||L<=0) throw new Error('加油容量必须大于 0');
+      if(Math.abs(L*100-Math.round(L*100))>1e-6) throw new Error('加油容量最多保留两位小数');
+      const obj={id:s?.id||uid(),vehicleId:fd.get('vehicleId'),type:'fuel',date:fd.get('date'),odo,cost:0,
+        shop:'',nextRemindOdo:'',model:'',qty:'',liters:Math.round(L*100)/100,
+        partName:'',spec:'',note:String(fd.get('note')||'').trim(),photos:modalPhotos.slice()};
+      if(s) DB.services=DB.services.map(x=>x.id===s.id?obj:x); else DB.services.push(obj);
+      const v=DB.vehicles.find(x=>x.id===obj.vehicleId);
+      if(v && odo>currentOdo(v)) v.currentOdo=odo;
+      saveDB(); renderAll(); toast(s?'加油记录已更新':'加油记录已保存');
+    }
+  });
 }
 
 function syncServiceFields(){
@@ -1849,7 +1885,7 @@ function statusRow(title,sub,date,status,actions){
 
   return '<div class="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-950/50 sm:flex-row sm:items-center">'+
 
-    '<div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold">'+esc(title)+'</span><span class="rounded-md px-1.5 py-0.5 text-[10px] font-medium '+s.badge+'">'+s.label+'</span></div><p class="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">'+esc(sub)+'</p></div>'+
+    '<div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold">'+esc(title)+'</span>'+(r.fuel?'':'<span class="rounded-md px-1.5 py-0.5 text-[10px] font-medium '+s.badge+'">'+s.label+'</span>')+'</div><p class="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">'+esc(sub)+'</p></div>'+
 
     '<div class="flex items-center gap-1">'+actions+'</div></div>';
 
@@ -2797,17 +2833,20 @@ function renderHome(){
         '<span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-neutral-900 via-black to-neutral-900 ring-1 ring-[#C9A227]/70" style="color:#E8C36A">'+
         '<svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="color:#E8C36A">'+BIKE_LINE+'</svg></span>'+
       '</div>'+
-      '<button type="button" onclick="state.preselectVehicle=state.scopeVehicle; serviceForm()" class="'+BTN_P+' mt-3 !w-full !py-2.5">'+ic('plus')+'新增保养记录</button>'+
+      '<div class="mt-3 grid grid-cols-2 gap-2">'+
+        '<button type="button" onclick="state.preselectVehicle=state.scopeVehicle; serviceForm()" class="'+BTN_P+' !w-full !py-2.5 !px-2 text-[13px]">新增保养记录</button>'+
+        '<button type="button" onclick="state.preselectVehicle=state.scopeVehicle; fuelForm()" class="inline-flex !w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-2 py-2.5 text-[13px] font-medium text-white shadow-sm transition hover:bg-emerald-700">'+ic('fuel')+'加油记录</button>'+
+      '</div>'+
       (urgenLine(urgent))+
       '</div>'
     : '<div class="'+CARD+' p-5 text-center"><p class="text-sm text-slate-500 dark:text-neutral-400">还没有车辆档案</p>'+
       '<button class="'+BTN_P+' mt-3" onclick="editProfile()">'+ic('plus')+'填写档案信息</button></div>';
 
   box.innerHTML=
-    '<div class="flex items-center justify-between"><h1 class="text-lg font-bold">保养记录</h1>'+
+    '<div class="flex items-center justify-between"><h1 class="text-lg font-bold">记录</h1>'+
       '<button onclick="syncNetDate(true)" title="重新校时" class="text-xs text-slate-400">'+ic('refresh','h-4 w-4')+'</button></div>'+
     vcard+
-    '<div class="'+CARD+' p-4"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold">保养记录</h3>'+
+    '<div class="'+CARD+' p-4"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold">最近保养</h3>'+
       '<span class="text-[11px] text-slate-400">'+todayStr()+'</span></div>'+
       '<div class="space-y-2">'+(rems.length?rems.map(reminderRow).join(''):emptyState('暂无提醒，先填写档案信息吧'))+'</div></div>'+
     '';
@@ -2821,10 +2860,10 @@ function renderGarage(){
   const box=document.getElementById('view-garage'); if(!box) return;
   const v=currentVehicle();
   const odo=v?currentOdo(v):0;
-  const svcCount=v?DB.services.filter(s=>s.vehicleId===v.id).length:0;
+  const svcCount=v?DB.services.filter(s=>s.vehicleId===v.id&&s.type!=='fuel').length:0;
 
   const quick=[
-    ['services','保养记录','wrench'],
+    ['services','最近保养','wrench'],
     ['policies','保险年检','shield']
   ];
   const recent=[...DB.services].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
@@ -2838,7 +2877,7 @@ function renderGarage(){
         '<p class="text-xs text-slate-400">'+(v.plate?esc(v.plate)+' · ':'')+fmtNum(odo)+' km</p></div></div>'+
         '<div class="mt-4 grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 pt-3 text-center dark:divide-neutral-800 dark:border-neutral-800">'+
           '<div><p class="text-base font-bold">'+fmtNum(odo)+'</p><p class="text-[10px] text-slate-400">当前里程</p></div>'+
-          '<div><p class="text-base font-bold">'+svcCount+'</p><p class="text-[10px] text-slate-400">保养记录</p></div>'+
+          '<div><p class="text-base font-bold">'+svcCount+'</p><p class="text-[10px] text-slate-400">最近保养</p></div>'+
           '<div><p class="text-base font-bold">'+DB.templates.filter(t=>t.enabled!==false).length+'</p><p class="text-[10px] text-slate-400">保养项目</p></div>'+
         '</div></div>'
       :'<div class="'+CARD+' p-5 text-center"><p class="text-sm text-slate-500">还没有车辆档案</p><button class="'+BTN_P+' mt-3" onclick="editProfile()">'+ic('plus')+'填写档案信息</button></div>')+
@@ -2891,6 +2930,38 @@ renderApp();
 if(!localStorage.getItem(STORE_KEY)) saveDB();
 
 go('home');
+
+
+// 演示数据：仅带 ?demo=1 时载入一辆车的完整使用记录，不影响正常使用
+if(typeof location!=='undefined' && /[?&]demo=1/.test(location.search)){
+  const _off=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+  const _mk=o=>Object.assign({id:uid(),cost:0,shop:'',note:'',model:'',qty:'',partName:'',spec:'',photos:[],nextRemindOdo:'',liters:''},o);
+  const _d=defaultDB();
+  const _v={id:uid(),model:'本田 PCX 160',plate:'京B 88888',initialOdo:0,currentOdo:12800};
+  _d.vehicles=[_v];
+  _d.services=[
+    _mk({vehicleId:_v.id,type:'oil',date:_off(-15),odo:12400,cost:120,model:'Honda GN4 10W-30',qty:900,nextRemindOdo:15400,shop:'本田专卖店'}),
+    _mk({vehicleId:_v.id,type:'oil',date:_off(-125),odo:9400,cost:110,model:'Honda GN4 10W-30',qty:900,shop:'本田专卖店'}),
+    _mk({vehicleId:_v.id,type:'oil',date:_off(-240),odo:6300,cost:105,model:'Honda GN4 10W-30',qty:900,shop:'本田专卖店'}),
+    _mk({vehicleId:_v.id,type:'airFilter',date:_off(-95),odo:10200,cost:65,partName:'原厂空滤',spec:'PCX160 专用'}),
+    _mk({vehicleId:_v.id,type:'tire',date:_off(-180),odo:7400,cost:680,partName:'米其林 CityGrip',spec:'前轮 120/70-14'}),
+    _mk({vehicleId:_v.id,type:'chain',date:_off(-25),odo:12000,cost:40,note:'皮带张紧检查，状态正常'}),
+    _mk({vehicleId:_v.id,type:'fuel',date:_off(-3),odo:12760,liters:5.2}),
+    _mk({vehicleId:_v.id,type:'fuel',date:_off(-18),odo:11980,liters:5.6}),
+    _mk({vehicleId:_v.id,type:'fuel',date:_off(-36),odo:11240,liters:5.35}),
+    _mk({vehicleId:_v.id,type:'fuel',date:_off(-55),odo:10400,liters:5.1}),
+    _mk({vehicleId:_v.id,type:'fuel',date:_off(-74),odo:9650,liters:5.45}),
+    _mk({vehicleId:_v.id,type:'fuel',date:_off(-96),odo:8900,liters:4.9})
+  ];
+  _d.repairs=[];
+  _d.insurances=[
+    {id:uid(),vehicleId:_v.id,company:'人保财险',startDate:_off(-330),endDate:_off(-15),cost:480},
+    {id:uid(),vehicleId:_v.id,company:'人保财险',startDate:_off(-15),endDate:_off(350),cost:520}
+  ];
+  _d.inspections=[{id:uid(),vehicleId:_v.id,lastDate:_off(-200),expiryDate:_off(160),org:'市车管所'}];
+  DB=_d; saveDB(); applyTheme(); renderAll(); go('home'); toast('已载入演示数据');
+}
+
 
 syncNetDate(false);
 initCloud();
