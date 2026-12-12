@@ -107,43 +107,132 @@
   #modalRoot{ bottom: var(--kb, 0px); }
   /* ===== iCar 风格移动 App 布局 ===== */
   .app-shell{ padding-bottom: calc(104px + var(--sa-btm)); }
+  /* ===== 页面转场：新页从右推入、旧页左移压暗（动画期间两层用绝对定位短暂并存）===== */
+  /* 转场期间只需要 #app 当定位容器；min-height 由实测的最终高度顶住，收尾不再重排 */
+  #app.tr-busy{ position:relative; }
+  /* ===== 关键：常驻横向裁切 =====
+     新页从 translateX(100%) 推入的瞬间，文档宽度会被撑到 745px；移动端浏览器 /
+     Android WebView 会把「布局视口」一起撑大（实测 innerHeight 844 → 1611），于是
+     position:fixed 的底部导航被顶到屏幕外一整段，动画结束才落回来——表现为导航短暂
+     消失、闪动、回来后位置错乱。overflow-x:clip 只裁不建滚动容器：不影响 sticky 顶栏、
+     不影响竖向滚动、也不改 innerHeight（均已实测），所以常驻它，不做开→关的切换。 */
+  #app{ overflow-x:clip; }
+  @supports not (overflow-x:clip){ #app.tr-busy{ overflow-x:hidden; } }
+  #app .view.tr-layer{
+    /* 上下左右都要落在这一层在正常文档流里的原位：顶栏是 #app 的直接子节点，
+       #app 还有 px-3 的左右内边距，写死 top:0 / left:0 / width:100% 会让内容在动画期间
+       整体偏移，动画一结束再跳回去（上下跳一下 + 左右由外向内收一下）*/
+    position:absolute; top:var(--tr-top,0px); left:var(--tr-l,0px); right:var(--tr-r,0px); width:auto;
+    /* 新页比视口矮时（车辆页只有 748px），底部会露出被盖住的旧页 —— 撑到视口高，
+       整块都是不透明背景，转场中不会有一条「接缝」*/
+    min-height:max(calc(100% - var(--tr-top,0px)), calc(100vh - var(--tr-top,0px)));
+    transform:translateX(0);
+    transform-origin:60% 40%;
+    /* 只留 transform：以前还挂着 filter 的 will-change，浏览器会为它多备一张滤镜纹理 */
+    will-change:transform;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  }
+  #app .view.tr-solid{ background:#f8fafc; box-shadow:-8px 0 20px rgba(15,23,42,.20); }
+  .dark #app .view.tr-solid{ background:#0a0a0a; box-shadow:-8px 0 20px rgba(0,0,0,.62); }
+  /* 压暗背景改用纯色遮罩渐显：动的只有 opacity，合成器直接算；
+     以前用 filter:brightness() 会让整页每一帧重新光栅化，弱设备上就是卡顿的主因 */
+  #app .tr-scrim{
+    position:absolute; top:var(--tr-top,0px); left:var(--tr-l,0px); right:var(--tr-r,0px); bottom:0;
+    z-index:2; background:#000; opacity:0; pointer-events:none; will-change:opacity;
+  }
   /* ===== 悬浮毛玻璃底部导航（胶囊） ===== */
+  /* ===== 毛玻璃悬浮底栏 =====
+     磨砂质感靠三件事：① 更透明的白色本体（不再叠镜面高光，避免发白发亮成一块塑料）
+     ② backdrop blur 28px + saturate 185%（背景透上来是糊成一片的色块，不是清晰内容）
+     ③ 一圈 1px 亮边 + 内侧细高光，只勾出玻璃边缘的厚度。 */
   .bottom-tabs{
     position:fixed; z-index:40;
     left:0; right:0; margin:0 auto;
-    bottom:calc(var(--sa-btm) + 14px);
-    width:min(206px, calc(100% - 88px));
+    bottom:calc(var(--sa-btm) + 16px);
+    width:min(216px, calc(100% - 84px));
     display:grid !important; grid-template-columns:repeat(2,1fr);
     gap:4px; padding:6px;
-    border-radius:26px;
-    background:color-mix(in srgb, var(--tab-bg,#fff) 52%, transparent);
-    -webkit-backdrop-filter:blur(22px) saturate(180%);
-    backdrop-filter:blur(22px) saturate(180%);
-    border:1px solid color-mix(in srgb, var(--tab-line,#e5e7eb) 60%, transparent);
-    box-shadow:0 12px 30px -8px rgba(15,23,42,.30), 0 2px 6px -2px rgba(15,23,42,.14), 0 1px 0 rgba(255,255,255,.65) inset;
-    transition:box-shadow .2s;
+    border-radius:29px;
+    background:linear-gradient(180deg, rgba(255,255,255,.64) 0%, rgba(255,255,255,.46) 100%);
+    -webkit-backdrop-filter:blur(28px) saturate(170%);
+    backdrop-filter:blur(28px) saturate(170%);
+    border:1px solid rgba(255,255,255,.58);
+    box-shadow:
+      0 16px 34px -14px rgba(15,23,42,.26),
+      0 4px 12px -8px rgba(15,23,42,.14),
+      inset 0 1px 0 rgba(255,255,255,.62),
+      inset 0 -8px 16px -14px rgba(15,23,42,.10);
+    transition:box-shadow .22s, opacity .22s ease, transform .28s cubic-bezier(.32,.72,0,1);
   }
+  /* 顶边只留一丝极淡的光感：毛玻璃不该有镜面反光，多了就变成塑料壳 */
+  .bottom-tabs::after{
+    content:''; position:absolute; z-index:0; pointer-events:none;
+    left:10px; right:10px; top:1px; height:46%;
+    border-radius:26px 26px 44% 44%;
+    background:linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0) 100%);
+    opacity:.24; mix-blend-mode:screen;
+  }
+  /* 选中镜片：外层只管位置（合成器动画），内层负责挤压回弹 */
+  .bottom-tabs .lq-lens{
+    position:absolute; z-index:0; top:6px; left:6px;
+    width:calc(50% - 8px); height:46px; border-radius:22px;
+    transform:translateX(0);
+    transition:transform .42s cubic-bezier(.34,1.22,.42,1);
+    pointer-events:none;
+  }
+  .bottom-tabs .lq-lens::before{
+    content:''; position:absolute; inset:0; border-radius:inherit;
+    border:1px solid rgba(255,255,255,.72);
+    background:rgba(255,255,255,.52);
+    -webkit-backdrop-filter:blur(10px) saturate(160%);
+    backdrop-filter:blur(10px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.70),
+      0 4px 10px -6px rgba(15,23,42,.20);
+    transform-origin:50% 50%;
+  }
+  .bottom-tabs[data-active="garage"] .lq-lens{ transform:translateX(calc(100% + 4px)); }
+  @keyframes lqStretch{
+    0%{ transform:scale(1,1); }
+    28%{ transform:scale(1.16,.90); }
+    62%{ transform:scale(.97,1.03); }
+    100%{ transform:scale(1,1); }
+  }
+  .bottom-tabs.lq-moving .lq-lens::before{ animation:lqStretch .42s cubic-bezier(.34,1.22,.42,1); }
   .dark .bottom-tabs{
     --tab-bg:#101012; --tab-line:#3f3f46;
-    background:color-mix(in srgb, #101012 55%, transparent);
-    box-shadow:0 12px 30px -8px rgba(0,0,0,.72), 0 2px 6px -2px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.07) inset;
+    background:linear-gradient(180deg, rgba(52,52,58,.60) 0%, rgba(32,32,37,.48) 100%);
+    border-color:rgba(255,255,255,.13);
+    box-shadow:
+      0 16px 34px -14px rgba(0,0,0,.78),
+      0 4px 12px -8px rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(255,255,255,.12);
   }
+  .dark .bottom-tabs::after{ opacity:.10; }
+  .dark .bottom-tabs .lq-lens::before{
+    border-color:rgba(255,255,255,.16);
+    background:rgba(255,255,255,.13);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.16),
+      0 4px 10px -6px rgba(0,0,0,.60);
+  }
+  /* 转场这 300ms 里内容就在导航下面滑动：逐帧重算 22px 背景模糊非常贵（弱设备直接掉帧），
+     临时换成接近不透明的同色底，肉眼看不出差别，模糊留给静止的时候 */
+  #app.tr-busy .bottom-tabs{
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+    background:rgba(255,255,255,.94);
+  }
+  .dark #app.tr-busy .bottom-tabs{ background:rgba(24,24,27,.95); }
   .bottom-tabs button{
+    position:relative; z-index:1;
     display:flex; flex-direction:row; align-items:center; justify-content:center;
     gap:6px; height:46px; border-radius:20px;
     font-size:12px; font-weight:600; color:#8a8a8a;
     transition:color .18s ease, background-color .18s ease, transform .12s ease;
   }
-  .bottom-tabs button.active{
-    color:#4f46e5;
-    background:color-mix(in srgb, #4f46e5 11%, transparent);
-    box-shadow:inset 0 0 0 1px color-mix(in srgb, #4f46e5 22%, transparent);
-  }
-  .dark .bottom-tabs button.active{
-    color:#a5b4fc;
-    background:color-mix(in srgb, #818cf8 17%, transparent);
-    box-shadow:inset 0 0 0 1px color-mix(in srgb, #818cf8 30%, transparent);
-  }
+  /* 底色交给上面的滑块，这里只改文字/图标颜色 */
+  .bottom-tabs button.active{ color:#4f46e5; }
+  .dark .bottom-tabs button.active{ color:#a5b4fc; }
   .bottom-tabs button svg{ width:21px; height:21px; }
   .bottom-tabs button:active{ transform:scale(.93); }
   /* 切页淡入：只用 opacity，不做 transform —— WebView 里祖先 transform 会让 fixed 导航跳动 */
@@ -152,7 +241,8 @@
     to{ opacity:1; }
   }
   /* 子页面不显示底部导航：整条隐藏，并收回为导航预留的底部留白 */
-  .bottom-tabs.tab-hidden{ display:none !important; }
+  /* 子页面隐藏导航：滑下去 + 淡出，不再瞬间消失（瞬间消失本身就是一次「闪动」）*/
+  .bottom-tabs.tab-hidden{ opacity:0; transform:translateY(calc(100% + 26px)); pointer-events:none; }
   .app-shell.subpage{ padding-bottom: calc(20px + var(--sa-btm)); }
   .mobile-only{ }
   @media(max-width:767px){ .mobile-hide{ display:none !important; } }
@@ -170,10 +260,10 @@
   .app-back{ display:none !important; }
 
   /* 编辑弹窗：完整铺开、无内部滚动条，字段间距收紧以适配手机一屏 */
-  #modalRoot{ overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+  #modalRoot{ overflow:hidden; -webkit-overflow-scrolling:touch; }
   #modalRoot::-webkit-scrollbar{ width:0; height:0; }
   #modalRoot > div.relative{ max-height:none !important; }
-  #modalRoot .modal-form{ max-height:none !important; overflow:visible !important; }
+  #modalRoot .modal-form{ max-height:none !important; overflow-y:auto !important; overflow-x:hidden !important; }
   /* 备注 / 说明：随文字长短自动撑高，不再出现内部滚动条 */
   #modalRoot textarea{ overflow:hidden !important; resize:none !important; line-height:1.6; }
   /* 居中强制确认弹窗（删除确认 / 未保存确认）：大按钮、必须二选一 */
@@ -203,10 +293,137 @@
   .detail-note{ margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(148,163,184,.14); font-size:12.5px; line-height:1.7; color:#334155; white-space:pre-wrap; word-break:break-word; }
   .dark .detail-note{ color:#cbd5e1; }
   .detail-empty{ margin:6px 0; font-size:12.5px; color:#94a3b8; }
+  /* --- 从行位置弹出的容器变换 --- */
+  .detail-layer{ z-index:1; }
+  .detail-card{ transform-origin:50% 50%; backface-visibility:hidden; }
+  /* 120fps：形变只过渡 transform（合成器属性），圆角/阴影保持常量。
+     只要把 border-radius / box-shadow 放进 transition，每帧都要重绘整张卡片，
+     120Hz 的 8.3ms 预算在第一帧就超了。 */
+  .detail-anim{ transition:transform 340ms cubic-bezier(.22,.9,.24,1); will-change:transform; }
+  .detail-anim .detail-head, .detail-anim .detail-body{ transition:opacity 200ms ease-out; }
+  .detail-dim{ transition:opacity 340ms ease-out; }
+  .detail-anim.no-anim,
+  .detail-anim.no-anim .detail-head,
+  .detail-anim.no-anim .detail-body,
+  .detail-dim.no-anim{ transition:none !important; }
+  @media (prefers-reduced-motion: reduce){
+    .detail-anim, .detail-anim .detail-head, .detail-anim .detail-body, .detail-dim{ transition:none !important; }
+    .pop-anim{ transition:none !important; }
+    .bottom-tabs.lq-moving .lq-lens::before{ animation:none !important; }
+  }
   /* 编辑弹窗：始终是满屏的手机页面，桌面窗口里限制在手机宽度并居中 */
-  #modalRoot{ display:flex; align-items:flex-start; justify-content:center; }
+  /* ===== 弹出面板：居中悬浮玻璃卡片 ===== */
+  #modalRoot{ display:flex; align-items:center; justify-content:center; padding:calc(var(--sa-top) + 14px) 14px calc(var(--sa-btm) + 14px); overflow:hidden; }
   #modalRoot.hidden{ display:none !important; }
-  #modalRoot > div.relative{ margin:0 auto !important; border-radius:0 !important; width:100% !important; max-width:480px; min-height:100dvh; padding-top:var(--sa-top) !important; padding-bottom:var(--sa-btm) !important; }
+  #modalRoot > div.relative{
+    margin:0 auto !important; width:100% !important; max-width:432px !important;
+    min-height:0 !important;
+    max-height:calc(100dvh - var(--sa-top) - var(--sa-btm) - 28px) !important;
+    border-radius:20px !important; overflow:hidden !important;
+    padding-top:0 !important; padding-bottom:0 !important;
+    display:flex; flex-direction:column;
+    border:1px solid rgba(255,255,255,.62) !important;
+    background:rgba(255,255,255,.78) !important;
+    -webkit-backdrop-filter:blur(26px) saturate(180%);
+    backdrop-filter:blur(26px) saturate(180%);
+    box-shadow:0 30px 70px -22px rgba(2,6,23,.55), 0 8px 20px -10px rgba(2,6,23,.30), inset 0 1px 0 rgba(255,255,255,.90);
+    transform-origin:50% 50%; will-change:transform;
+  }
+  .dark #modalRoot > div.relative{
+    border-color:rgba(255,255,255,.12) !important;
+    background:rgba(23,23,26,.80) !important;
+    box-shadow:0 30px 70px -22px rgba(0,0,0,.85), 0 8px 20px -10px rgba(0,0,0,.60), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  /* 表单区自己滚，标题栏不动 */
+  #modalRoot .modal-form{ flex:1 1 auto; min-height:0; overflow-y:auto !important; -webkit-overflow-scrolling:touch; }
+  /* 确认框 / 详情卡片：同样换成玻璃，暗色下不漏白 */
+  .dlg-card, .detail-card{
+    background:rgba(255,255,255,.90);
+    -webkit-backdrop-filter:blur(26px) saturate(180%);
+    backdrop-filter:blur(26px) saturate(180%);
+    border-color:rgba(255,255,255,.60);
+  }
+  .dark .dlg-card, .dark .detail-card{ background:rgba(23,23,26,.86); border-color:rgba(255,255,255,.12); }
+  /* 遮罩：毛玻璃把背景糊掉，暗色下更暗 */
+  .pop-dim{
+    position:fixed; inset:0; z-index:0;
+    background:rgba(2,6,23,.44);
+    -webkit-backdrop-filter:blur(7px) saturate(120%);
+    backdrop-filter:blur(7px) saturate(120%);
+    animation:popDimIn .26s ease-out both;
+  }
+  .dark .pop-dim{ background:rgba(0,0,0,.66); }
+  /* 详情卡片的遮罩同样换成毛玻璃 */
+  .detail-dim{
+    background:rgba(2,6,23,.44);
+    -webkit-backdrop-filter:blur(7px) saturate(120%);
+    backdrop-filter:blur(7px) saturate(120%);
+  }
+  .dark .detail-dim{ background:rgba(0,0,0,.66); }
+  @keyframes popDimIn{ from{ opacity:0 } to{ opacity:1 } }
+  /* 卡片从被点的按钮位置长出来 / 原路缩回（没有落点跳动） */
+  .pop-anim{
+    transition:transform 320ms cubic-bezier(.22,.9,.24,1);
+    will-change:transform;
+  }
+  .pop-anim.no-anim{ transition:none !important; }
+  /* 120fps：形变期间摘掉整张卡片的背景模糊（每帧都要重采样卡片背后的画面，
+     面积最大、最贵），换成接近不透明的同色底，动完立刻还原毛玻璃。
+     底色直接取模糊后的观感色，换过去几乎看不出来，也不需要过渡（过渡=每帧重绘）。 */
+  .fx-flat{
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+    /* 取「模糊之后的实际观感色」：.78 白铺在压暗 + 模糊的背景上约等于 #E6E7E8，
+       换过去肉眼看不出差别，但省掉了每帧一次整卡重采样 */
+    background-color:rgb(230,231,232) !important;
+  }
+  .dark .fx-flat{ background-color:rgb(19,19,20) !important; }
+  .fx-flat.detail-card, .fx-flat.dlg-card{ background-color:rgb(243,243,244) !important; }
+  .dark .fx-flat.detail-card, .dark .fx-flat.dlg-card{ background-color:rgb(20,20,22) !important; }
+  /* 弹窗卡片本身带 #id 级的 !important 底色，这里要压过它 */
+  #modalRoot > .relative.fx-flat{ background-color:rgb(230,231,232) !important; }
+  .dark #modalRoot > .relative.fx-flat{ background-color:rgb(19,19,20) !important; }
+  /* 记录页刷新按钮：点一下图标转圈，转完弹结果小卡片 */
+  .rec-refresh{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:32px; height:32px; min-height:32px; padding:0;
+    border-radius:10px; color:#94a3b8; background:transparent;
+    transition:background .18s ease-out, color .18s ease-out;
+  }
+  .rec-refresh:hover{ background:rgba(148,163,184,.14); color:#475569; }
+  .rec-refresh:active{ background:rgba(148,163,184,.22); }
+  .dark .rec-refresh{ color:#64748b; }
+  .dark .rec-refresh:hover{ background:rgba(148,163,184,.16); color:#cbd5e1; }
+  .rec-refresh.spinning svg{ animation:recSpin .78s linear infinite; }
+  @keyframes recSpin{ to{ transform:rotate(360deg); } }
+  /* 同步结果卡片：和详情卡片同一条弹出曲线，最终落在记录那一行水平居中，宽度跟着文字走 */
+  .sync-pop-wrap{
+    position:fixed; left:50%; top:0; z-index:62;
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+  }
+  .sync-pop{
+    display:inline-flex; align-items:center; gap:5px;
+    width:max-content; max-width:78vw; white-space:nowrap;
+    padding:7px 13px; border-radius:999px;
+    font-size:12px; font-weight:600; line-height:1.15; letter-spacing:.01em;
+    color:#047857;
+    background:rgba(255,255,255,.86);
+    border:1px solid rgba(16,185,129,.34);
+    box-shadow:0 10px 24px -14px rgba(2,6,23,.5);
+    -webkit-backdrop-filter:blur(22px) saturate(180%);
+    backdrop-filter:blur(22px) saturate(180%);
+    transform-origin:50% 50%; will-change:transform,opacity;
+  }
+  .sync-pop.is-err{ color:#be123c; border-color:rgba(244,63,94,.34); }
+  .dark .sync-pop{ color:#6ee7b7; background:rgba(23,23,26,.84); border-color:rgba(16,185,129,.36); }
+  .dark .sync-pop.is-err{ color:#fda4af; border-color:rgba(244,63,94,.38); }
+  .sync-pop-ico{ display:inline-flex; align-items:center; }
+  .sync-pop-ico svg{ width:14px; height:14px; }
+  /* 暗色下日期/时间控件的日历图标要反色，否则黑底黑图标 */
+  .dark input[type="date"]::-webkit-calendar-picker-indicator,
+  .dark input[type="time"]::-webkit-calendar-picker-indicator{ filter:invert(1) opacity(.7); }
+
   #modalRoot .modal-form{ padding:12px 14px 16px !important; }
   #modalRoot .modal-form > .grid{ gap:10px !important; }
   #modalRoot .modal-form .grid label > span{ margin-bottom:3px !important; }
@@ -226,6 +443,126 @@
   .svc-odo{ order:4; }
   .svc-detail{ order:6; flex:1 1 100%; }
   .svc-head{ display:none; }
+
+  /* 车辆页快捷入口图标取色：保险年检用浅绿，和保养的靛蓝一眼区分开 */
+  .qic-indigo{ color:#6366f1; } .dark .qic-indigo{ color:#818cf8; }
+  .qic-green{ color:#10b981; }  .dark .qic-green{ color:#6ee7b7; }
+
+  /* ---- 历史记录：回到顶部按钮 ---- */
+  .to-top{
+    position:fixed; z-index:44;
+    /* 底部居中：用 left+负半宽的 margin 而不是 translateX，
+       因为弹出/收起动画的 transform 要用来做位移+缩放，不能被居中占用 */
+    left:50%; margin-left:-23px;
+    bottom:calc(var(--sa-btm) + 18px);
+    width:46px; height:46px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:999px;
+    color:#4338ca;
+    background:linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.76) 100%);
+    -webkit-backdrop-filter:blur(18px) saturate(180%);
+    backdrop-filter:blur(18px) saturate(180%);
+    border:1px solid rgba(255,255,255,.72);
+    box-shadow:
+      0 0 0 1px rgba(15,23,42,.055),
+      0 12px 26px -10px rgba(15,23,42,.38),
+      0 2px 8px -4px rgba(15,23,42,.18);
+    opacity:0; transform:translateY(16px) scale(.5);
+    pointer-events:none; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    will-change:transform,opacity;
+  }
+  .dark .to-top{
+    color:#a5b4fc;
+    background:linear-gradient(180deg, rgba(48,48,54,.92) 0%, rgba(28,28,33,.82) 100%);
+    border-color:rgba(255,255,255,.14);
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.5),
+      0 14px 28px -12px rgba(0,0,0,.88),
+      0 2px 8px -4px rgba(0,0,0,.5);
+  }
+  .to-top.tot-in{ animation:totPop 560ms cubic-bezier(.2,.8,.3,1) both; pointer-events:auto; }
+  .to-top.tot-out{ animation:totOut 210ms cubic-bezier(.4,0,.62,1) both; pointer-events:none; }
+  .to-top:active{ filter:brightness(.94); }
+  @keyframes totPop{
+    0%  { opacity:0; transform:translateY(20px) scale(.34); }
+    38% { opacity:1; transform:translateY(-7px) scale(1.18); }
+    58% { transform:translateY(4px) scale(.93); }
+    74% { transform:translateY(-3px) scale(1.07); }
+    88% { transform:translateY(1.5px) scale(.98); }
+    100%{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes totOut{
+    0%  { opacity:1; transform:translateY(0) scale(1); }
+    32% { opacity:1; transform:translateY(2px) scale(.82); }
+    100%{ opacity:0; transform:translateY(16px) scale(.46); }
+  }
+  @keyframes totFadeIn{ from{opacity:0} to{opacity:1} }
+  @keyframes totFadeOut{ from{opacity:1} to{opacity:0} }
+  @media (prefers-reduced-motion:reduce){
+    .to-top{ transform:none; }
+    .to-top.tot-in{ animation:totFadeIn 160ms ease-out both; }
+    .to-top.tot-out{ animation:totFadeOut 140ms ease-in both; }
+  }
+
+  /* 车辆档案备注：按录入时的样子显示（换行、缩进都留着），不截断 */
+  .v-note{
+    white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;
+    font-size:11.5px; line-height:1.7; color:#475569;
+  }
+  .dark .v-note{ color:#cbd5e1; }
+
+  /* 类目标签：每个保养类目一套浅色系配色（浅底 + 同色系文字），
+     方便在一长串记录里靠颜色就分辨出是换机油、空滤还是刹车片。
+     用自定义属性挂在 data-t 上，暗色只换变量，不用重复写一堆选择器。 */
+  .svc-type{
+    background:var(--st-bg, rgba(99,102,241,.12));
+    color:var(--st-fg, #4f46e5);
+  }
+  .dark .svc-type{
+    background:var(--st-bgd, rgba(99,102,241,.16));
+    color:var(--st-fgd, #a5b4fc);
+  }
+  .svc-type[data-t="oil"]{       /* 换机油 · 琥珀 */
+    --st-bg:rgba(245,158,11,.17);  --st-fg:#b45309;
+    --st-bgd:rgba(245,158,11,.19); --st-fgd:#fcd34d;
+  }
+  .svc-type[data-t="oilFilter"]{ /* 传动保养 · 草绿 */
+    --st-bg:rgba(101,163,13,.15);  --st-fg:#4d7c0f;
+    --st-bgd:rgba(163,230,53,.17); --st-fgd:#bef264;
+  }
+  .svc-type[data-t="airFilter"]{ /* 空滤 · 靛蓝（和「传动保养」的青绿拉开距离） */
+    --st-bg:rgba(37,99,235,.12);   --st-fg:#1d4ed8;
+    --st-bgd:rgba(96,165,250,.17); --st-fgd:#93c5fd;
+  }
+  .svc-type[data-t="spark"]{     /* 火花塞 · 紫 */
+    --st-bg:rgba(124,58,237,.13);  --st-fg:#6d28d9;
+    --st-bgd:rgba(167,139,250,.18);--st-fgd:#c4b5fd;
+  }
+  .svc-type[data-t="tire"]{      /* 轮胎 · 蓝灰 */
+    --st-bg:rgba(71,85,105,.12);   --st-fg:#475569;
+    --st-bgd:rgba(148,163,184,.18);--st-fgd:#cbd5e1;
+  }
+  .svc-type[data-t="brake"]{     /* 刹车片 · 玫红 */
+    --st-bg:rgba(225,29,72,.11);   --st-fg:#be123c;
+    --st-bgd:rgba(251,113,133,.16);--st-fgd:#fda4af;
+  }
+  .svc-type[data-t="chain"]{     /* 链条 · 橙 */
+    --st-bg:rgba(234,88,12,.13);   --st-fg:#c2410c;
+    --st-bgd:rgba(251,146,60,.17); --st-fgd:#fdba74;
+  }
+  .svc-type[data-t="gearOil"]{   /* 齿轮油 · 翠绿 */
+    --st-bg:rgba(5,150,105,.13);   --st-fg:#047857;
+    --st-bgd:rgba(52,211,153,.17); --st-fgd:#6ee7b7;
+  }
+  .svc-type[data-t="fuel"]{      /* 加油 · 青绿 */
+    --st-bg:rgba(13,148,136,.14);  --st-fg:#0f766e;
+    --st-bgd:rgba(45,212,191,.17); --st-fgd:#5eead4;
+  }
+  .svc-type[data-t="other"]{     /* 其他保养 · 中性灰 */
+    --st-bg:rgba(113,113,122,.11); --st-fg:#52525b;
+    --st-bgd:rgba(161,161,170,.16);--st-fgd:#d4d4d8;
+  }
 
 </style>
 <style id="tw-static">
@@ -305,7 +642,8 @@
   <!-- 导航 -->
 
   <!-- 底部两 Tab（手机端） -->
-  <nav id="bottomTabs" class="bottom-tabs mobile-only">
+  <nav id="bottomTabs" class="bottom-tabs mobile-only" data-active="home">
+    <span class="lq-lens" aria-hidden="true"></span>
     <button data-tab="home" onclick="go('home')"><span data-ico="home"></span><span>提醒</span></button>
     <button data-tab="garage" onclick="go('garage')"><span data-ico="garage"></span><span>车辆</span></button>
   </nav>
@@ -785,6 +1123,89 @@ function toast(msg, type='ok'){
 
 let modalPhotos = [];
 
+/* ===== 弹窗容器变换：从被点的按钮位置长出来，收回原路缩回（没有落点跳动）===== */
+let _popRect=null, _popClosing=false, _modalOrigin=null;
+
+function _popElOf(t){
+  try{ return (t && t.closest) ? t.closest('button,[onclick],a,.svc-row') : null; }catch(e){ return null; }
+}
+try{
+  // 捕获阶段先记形状：inline onclick 先于目标自己的 handler 执行不到，这里能拿到
+  document.addEventListener('pointerdown', function(e){
+    const el=_popElOf(e.target);
+    if(!el) return;
+    // 点在弹窗内部（保存 / 取消 / 删除）不算新起点，否则收回时会缩进按钮里
+    try{ if(el.closest && el.closest('#modalRoot')){ _popRect=null; return; } }catch(err){}
+    const r=_rectOf(el);
+    if(r) _popRect=r;
+  }, true);
+}catch(e){}
+
+// 卡片最终矩形 -> 起点矩形：保持中心不变，缩成按钮大小
+function _popTransform(card, rect){
+  if(!card || !rect || _detailReduced()) return null;
+  const f=card.getBoundingClientRect();
+  if(!f.width || !f.height) return null;
+  return {
+    sx: Math.max(.06, rect.width/f.width),
+    sy: Math.max(.06, rect.height/f.height),
+    dx: (rect.left+rect.width/2)-(f.left+f.width/2),
+    dy: (rect.top+rect.height/2)-(f.top+f.height/2)
+  };
+}
+/* 120fps：卡片进入形变时关掉背景模糊，动完还原（详见 .fx-flat 的注释） */
+function _fxFlat(on){
+  const root=document.getElementById('modalRoot');
+  if(!root || !root.querySelectorAll) return;
+  let cards;
+  try{ cards=root.querySelectorAll(':scope > div.relative, .detail-card, .dlg-card'); }
+  catch(e){ cards=[]; }
+  for(let i=0;i<cards.length;i++){
+    const el=cards[i];
+    if(!el || !el.classList) continue;
+    if(on) el.classList.add('fx-flat'); else el.classList.remove('fx-flat');
+  }
+}
+
+function _popApply(card, o){
+  card.style.transform='translate('+o.dx.toFixed(2)+'px,'+o.dy.toFixed(2)+'px) scale('+o.sx.toFixed(4)+','+o.sy.toFixed(4)+')';
+}
+function _popCardOf(root){
+  if(!root || !root.querySelector) return null;
+  return root.querySelector('div.relative') || root.querySelector('.dlg-card');
+}
+function popInModal(root){
+  const card=_popCardOf(root);
+  if(!card) return;
+  _modalOrigin=_popRect;
+  const o=_popTransform(card, _modalOrigin);
+  if(!o){ _modalOrigin=null; return; }
+  card.classList.add('pop-anim','no-anim');
+  _fxFlat(true);
+  _popApply(card,o);
+  void card.offsetWidth;               // 起点样式落地，后面的改动才会走 transition
+  card.classList.remove('no-anim');
+  card.style.transform='translate(0px,0px) scale(1.0000,1.0000)';
+  setTimeout(function(){
+    try{ card.style.transform=''; }catch(e){}
+    // 这 360ms 里如果已经点了关闭，就别急着装玻璃——收回动画正在用 flat
+    if(!_popClosing) _fxFlat(false);
+  }, 360);
+}
+function popOutModal(card, done){
+  const o=_popTransform(card, _popRect || _modalOrigin);
+  if(!o){ done(); return; }
+  card.classList.add('pop-anim');
+  _fxFlat(true);
+  _popApply(card,o);
+  // 遮罩跟着一起淡出，否则卡片收完了整页还糊着 300ms 再突然变清晰
+  try{
+    const dim=card.parentNode && card.parentNode.querySelector ? card.parentNode.querySelector('.pop-dim') : null;
+    if(dim){ dim.style.transition='opacity 260ms ease-out'; dim.style.opacity='0'; }
+  }catch(e){}
+  setTimeout(done, 300);
+}
+
 function openModal(o){
 
   modalPhotos = o.photos ? o.photos.slice() : [];
@@ -793,7 +1214,7 @@ function openModal(o){
 
   root.innerHTML =
 
-    '<div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"></div>'+
+    '<div class="pop-dim"></div>'+
 
     '<div class="relative mx-auto my-4 w-full '+(o.wide?'max-w-3xl':'max-w-xl')+' overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 sm:my-10">'+
 
@@ -809,7 +1230,7 @@ function openModal(o){
 
         o.body+
 
-        '<div class="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-neutral-800">'+
+        '<div class="mf-bar flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-neutral-800">'+
           (o.onDelete?'<button type="button" id="mfDel" class="'+BTN_D+'" style="margin-right:auto">'+esc(o.deleteText||'删除')+'</button>':'')+
 
           (o.hideCancel?'':'<button type="button" class="'+BTN_G+'" onclick="closeModal()">取消</button>')+
@@ -823,6 +1244,8 @@ function openModal(o){
     '</div>';
 
   root.classList.remove('hidden');
+
+  _mfWideBar(root);
 
   document.body.style.overflow='hidden';
 
@@ -854,16 +1277,52 @@ function openModal(o){
     if(delBtn) delBtn.onclick=()=>{ try{ o.onDelete(); }catch(err){ toast(err.message||'删除失败','error'); } };
   }
   if(o.after) o.after();
+  popInModal(root);
 
+}
+
+function _mfWideBar(root){
+  try{
+    const bar=root.querySelector('.mf-bar'); if(!bar) return;
+    const sub=bar.querySelector('button[type="submit"]'); if(!sub) return;
+    const can=bar.querySelector('button[type="button"]:not([id="mfDel"])');
+    const del=bar.querySelector('#mfDel');
+    const gap=8;
+    const avail=bar.clientWidth-(del?del.offsetWidth+gap:0)-gap;
+    if(avail<=0) return;
+    let a=sub.offsetWidth*2, b=can?can.offsetWidth*1.5:0;
+    if(b>0 && a+b>avail){ const k=avail/(a+b); a*=k; b*=k; }   // 窄屏保底：等比缩，不改比例
+    sub.style.flex='0 0 auto';
+    sub.style.width=Math.max(72,Math.round(a))+'px';
+    if(b>0){
+      can.style.flex='0 0 auto';
+      can.style.width=Math.max(56,Math.round(b))+'px';
+    }
+  }catch(e){}
 }
 
 function closeModal(){
 
   const root=document.getElementById('modalRoot');
 
-  root.classList.add('hidden'); root.innerHTML='';
+  if(!root) return;
 
-  document.body.style.overflow='';
+  const card=_popCardOf(root);
+
+  const fin=function(){
+    _popClosing=false; _modalOrigin=null;
+    root.classList.add('hidden'); root.innerHTML='';
+    document.body.style.overflow='';
+  };
+
+  // 沿原路缩回被点的那个按钮；连点两次或减少动效时直接收尾
+  if(card && !_popClosing && !_detailReduced()){
+    _popClosing=true;
+    popOutModal(card, fin);
+    return;
+  }
+
+  fin();
 
 }
 
@@ -888,16 +1347,65 @@ function svcDetailRows(s){
   return rows;
 }
 
-function openSvcDetail(id){
+/* ===== 详情卡片：容器变换（从行位置长出来 / 收回沿原路缩回 / 落点行轻跳）===== */
+let _detailFrom=null, _detailRect=null, _detailClosing=false, _detailId=null;
+// 列表可能被整段重渲染，缓存的行元素会失效；按 id 重新找一遍
+function _svcRowById(id){
+  if(!id) return null;
+  const rows=document.querySelectorAll('#view-services .svc-row');
+  for(let i=0;i<rows.length;i++){
+    if(String(rows[i].getAttribute('onclick')||'').indexOf("'"+id+"'")>=0) return rows[i];
+  }
+  return null;
+}
+
+function _detailReduced(){
+  try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
+}
+
+function _rectOf(el){
+  try{
+    const r=el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    if(!r || !(r.width>8) || !(r.height>8)) return null;
+    return {left:r.left, top:r.top, width:r.width, height:r.height};
+  }catch(e){ return null; }
+}
+
+// 卡片最终尺寸 -> 「被点那一行」的尺寸：保持中心不变，缩成行的大小
+function _detailFromTransform(){
+  const card=document.getElementById('svcDetailCard');
+  const r=_detailRect;
+  if(!card || !r) return null;
+  const f=card.getBoundingClientRect();
+  if(!f.width || !f.height) return null;
+  const sx=Math.max(.06, r.width/f.width);
+  const sy=Math.max(.06, r.height/f.height);
+  return {sx:sx, sy:sy, dx:(r.left+r.width/2)-(f.left+f.width/2), dy:(r.top+r.height/2)-(f.top+f.height/2)};
+}
+
+function _detailApply(o){
+  const card=document.getElementById('svcDetailCard');
+  if(!card) return;
+  card.style.transform='translate('+o.dx.toFixed(2)+'px,'+o.dy.toFixed(2)+'px) scale('+o.sx.toFixed(4)+','+o.sy.toFixed(4)+')';
+}
+
+function openSvcDetail(id, rowEl){
   const root=document.getElementById('modalRoot');
   if(!root) return;
   // 已经有别的弹窗开着时让位（长按编辑、二选一确认等），不要抢焦点
   if(String(root.innerHTML||'').trim()) return;
+  if(_detailClosing) return;
   const s=(DB.services||[]).find(x=>x.id===id); if(!s) return;
+  _detailClosing=false;
+  _detailFrom=(rowEl && rowEl.nodeType===1)?rowEl:null;
+  _detailId=s.id;
+  _detailRect=_detailFrom?_rectOf(_detailFrom):null;
   const rows=svcDetailRows(s);
   const note=String(s.note||'').trim();
   root.innerHTML=
-    '<div class="fixed inset-0 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" onclick="closeSvcDetail()">'+
+    '<div class="detail-layer fixed inset-0" onclick="closeSvcDetail()">'+
+      '<div class="detail-dim absolute inset-0"></div>'+
+      '<div class="detail-stage absolute inset-0 flex items-center justify-center p-4">'+
       '<div class="detail-card" id="svcDetailCard" role="dialog" aria-modal="true" aria-label="保养记录详情" onclick="event.stopPropagation()">'+
         '<div class="detail-head"><div class="min-w-0 flex-1">'+
           '<p class="detail-title">'+esc(typeName(s.type))+'</p>'+
@@ -909,22 +1417,80 @@ function openSvcDetail(id){
           ((rows.length||note)?'':'<p class="detail-empty">这条记录只填了类型、日期和里程</p>')+
         '</div>'+
       '</div>'+
+      '</div>'+
     '</div>';
   root.classList.remove('hidden');
   document.body.style.overflow='hidden';
+  // 从被点那一行「弹开」：起点就是行的矩形，放大到居中卡片
+  const _card=document.getElementById('svcDetailCard');
+  const _dim=root.querySelector('.detail-dim');
+  if(!_card || !_dim || !_detailRect || _detailReduced()) return;
+  const o=_detailFromTransform();
+  if(!o){ _detailRect=null; return; }
+  const _inner=[_card.querySelector('.detail-head'), _card.querySelector('.detail-body')].filter(Boolean);
+  _card.classList.add('detail-anim','no-anim');
+  _dim.classList.add('no-anim');
+  _fxFlat(true);
+  _detailApply(o);
+  _inner.forEach(function(el){ el.style.opacity='0'; });
+  _dim.style.opacity='0';
+  void _card.offsetWidth;               // 起点样式落地，后面的改动才会走 transition
+  _card.classList.remove('no-anim');
+  _dim.classList.remove('no-anim');
+  _card.style.transform='translate(0px,0px) scale(1.0000,1.0000)';
+  _dim.style.opacity='1';
+  setTimeout(function(){                 // 内容稍晚一点浮现，避免形变时文字被拉扁
+    _inner.forEach(function(el){ el.style.transitionDelay='0ms'; el.style.opacity=''; });
+  }, 120);
+  setTimeout(function(){
+    try{
+      _card.style.transform='';
+      _inner.forEach(function(el){ el.style.transitionDelay=''; el.style.opacity=''; });
+      _dim.style.opacity='';
+    }catch(e){}
+    _fxFlat(false);                     // 形变结束，玻璃装回去
+  }, 400);
 }
 
 function closeSvcDetail(){
   const root=document.getElementById('modalRoot'); if(!root) return;
-  root.classList.add('hidden'); root.innerHTML='';
-  document.body.style.overflow='';
+  const card=document.getElementById('svcDetailCard');
+  if(!card){
+    root.classList.add('hidden'); root.innerHTML='';
+    document.body.style.overflow='';
+    _detailFrom=null; _detailRect=null; _detailClosing=false;
+    return;
+  }
+  if(_detailClosing) return;
+  const dim=root.querySelector('.detail-dim');
+  const row=((_detailFrom && _detailFrom.isConnected!==false)?_detailFrom:_svcRowById(_detailId))||_detailFrom;
+  const fresh=_rectOf(row);
+  if(fresh) _detailRect=fresh;
+  const o=_detailReduced()?null:_detailFromTransform();
+  const done=function(){
+    _detailClosing=false;
+    root.classList.add('hidden'); root.innerHTML='';
+    document.body.style.overflow='';
+    _detailFrom=null; _detailRect=null;
+  };
+  if(!o){ done(); return; }
+  // 收回：完全沿展开的原路缩回被点的那一行
+  _detailClosing=true;
+  const inner=[card.querySelector('.detail-head'), card.querySelector('.detail-body')].filter(Boolean);
+  card.classList.add('detail-anim');
+  _fxFlat(true);
+  if(dim) dim.classList.add('detail-anim');
+  inner.forEach(function(el){ el.style.transitionDelay='0ms'; el.style.opacity='0'; });
+  if(dim) dim.style.opacity='0';
+  _detailApply(o);
+  setTimeout(done, 350);
 }
 
 function confirmDialog(title,msg,onYes,danger=true){
   // 居中强制确认：只能在两个按钮里选一个，点界外/空白处无反应
   const root=document.getElementById('modalRoot');
   root.innerHTML=
-    '<div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"></div>'+
+    '<div class="pop-dim"></div>'+
     '<div class="absolute inset-0 flex items-center justify-center p-4">'+
       '<div class="dlg-card">'+
         '<h3 class="dlg-title">'+esc(title)+'</h3>'+
@@ -938,6 +1504,7 @@ function confirmDialog(title,msg,onYes,danger=true){
     '</div>';
   root.classList.remove('hidden');
   document.body.style.overflow='hidden';
+  popInModal(root);
   document.getElementById('cfmNo').onclick=function(){ closeModal(); };
   document.getElementById('cfmYes').onclick=function(){ try{ onYes(); }catch(e){ toast(e.message||'操作失败','error'); } closeModal(); };
 }
@@ -1217,6 +1784,133 @@ function emptyState(text){ return '<div class="rounded-xl border border-dashed b
 /* ============================ 导航与主题 ============================ */
 
 
+// 一级页的左右顺序：决定「提醒 → 车辆」是往右推还是往左退
+const NAV_ORDER=['home','garage'];
+function viewDir(from,to){
+  const a=NAV_ORDER.indexOf(from), b=NAV_ORDER.indexOf(to);
+  if(a>=0&&b>=0) return b>=a?'forward':'back';   // 提醒 ↔ 车辆：按左右位置
+  if(a>=0&&b<0)  return 'forward';               // 一级 → 子页：推入
+  if(a<0&&b>=0)  return 'back';                  // 子页 → 一级：退回
+  return 'forward';
+}
+
+// 收尾：清掉两层上的临时样式，只留当前页可见（快速连点也不会残留）
+// 退场那一层不立刻 display:none —— 先把 opacity 归零，等两帧真正上屏后再隐藏，
+// 否则合成器可能还留着它的纹理，屏幕上会闪一条错位的旧页面（残影）
+let _trTimer=null, _trEls=null, _trScrim=null;
+function trFinish(){
+  if(_trTimer){ clearTimeout(_trTimer); _trTimer=null; }
+  if(_trScrim){ try{ _trScrim.remove(); }catch(e){} _trScrim=null; }
+  const curOf=function(){ return 'view-'+((typeof state!=='undefined'&&state.view)||'home'); };
+  const app=document.getElementById('app');
+  const out=[];
+  if(_trEls){
+    for(const el of _trEls){
+      if(el.id===curOf()){
+        el.style.opacity='';
+        el.classList.remove('tr-layer','tr-solid','tr-dim');
+        el.style.transition=''; el.style.transform=''; el.style.zIndex='';
+        el.style.willChange=''; el.style.transformOrigin='';
+      }else{
+        out.push(el);
+      }
+    }
+    _trEls=null;
+  }
+  for(const el of out){ el.style.transition='none'; el.style.opacity='0'; }
+  const done=function(){
+    for(const el of out){
+      if(el.id===curOf()) continue;
+      if(_trEls && _trEls.indexOf(el)>=0) continue;   // 新一轮转场正在用这一层
+      el.classList.remove('tr-layer','tr-solid','tr-dim');
+      el.style.opacity=''; el.style.transition=''; el.style.transform='';
+      el.style.zIndex=''; el.style.willChange=''; el.style.transformOrigin='';
+      el.classList.add('hidden');
+    }
+    if(_trEls) return;                                 // 新转场接管了 #app，别插手
+    document.querySelectorAll('.view').forEach(el=>{ if(el.id!==curOf()) el.classList.add('hidden'); });
+    if(app){
+      app.classList.remove('tr-busy'); app.style.minHeight='';
+      app.style.removeProperty('--tr-top'); app.style.removeProperty('--tr-l'); app.style.removeProperty('--tr-r');
+    }
+  };
+  requestAnimationFrame(function(){ requestAnimationFrame(done); });
+  setTimeout(done, 200);
+}
+
+function viewTransition(oldEl,newEl,back){
+  try{
+    if(!oldEl||!newEl||oldEl===newEl) return;
+    // 尊重「减弱动态效果」：开了就直接切，不做位移
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const app=document.getElementById('app'); if(!app) return;
+    trFinish();
+    // 此刻只有新页在文档流里，量到的就是最终布局高度；转场期间用它撑住 #app
+    const _finalH=Math.round(app.getBoundingClientRect().height);
+    const D=300, EASE='cubic-bezier(.32,.72,0,1)';
+    const upper=back?oldEl:newEl;   // 上层：前进时是新页盖上来，返回时是当前页退出去
+    const lower=back?newEl:oldEl;   // 下层：被盖住 / 被露出来
+    app.classList.add('tr-busy');
+    app.style.minHeight=_finalH+'px';
+    _trEls=[oldEl,newEl];
+    // 旧页在 go() 里已被 hidden 掉，演动画时要放回可见，否则下层是空白
+    oldEl.classList.remove('hidden');
+    // 量出两层在正常文档流里的位置（上下左右），绝对定位后用同一组偏移，
+    // 这样动画前后画面不会跳（顶栏高度、左右内边距、安全区变化都能自动适配）
+    const _appR=app.getBoundingClientRect();
+    const _boxOf=function(el){
+      try{
+        const r=el.getBoundingClientRect(); if(!r.height) return null;
+        return {t:Math.round(r.top-_appR.top), l:Math.round(r.left-_appR.left), r:Math.round(_appR.right-r.right)};
+      }catch(e){ return null; }
+    };
+    const _boxes=[_boxOf(oldEl),_boxOf(newEl)].filter(function(v){ return v!=null; });
+    if(_boxes.length){
+      const _tb=_boxes.reduce(function(a,b){ return a.t<=b.t?a:b; });   // DOM 靠前的那层就是原起点
+      app.style.setProperty('--tr-top',Math.max(0,_tb.t)+'px');
+      app.style.setProperty('--tr-l',Math.max(0,_tb.l)+'px');
+      app.style.setProperty('--tr-r',Math.max(0,_tb.r)+'px');
+    }else{
+      app.style.setProperty('--tr-top','0px');
+      app.style.setProperty('--tr-l','0px');
+      app.style.setProperty('--tr-r','0px');
+    }
+    for(const el of _trEls){ el.classList.add('tr-layer'); el.style.transition='none'; el.style.opacity=''; }
+    // 压暗用一层会动的遮罩（只改 opacity），不再给整页上 filter
+    const scrim=document.createElement('div');
+    scrim.className='tr-scrim';
+    app.appendChild(scrim); _trScrim=scrim;
+    upper.classList.add('tr-solid');
+    upper.style.zIndex='3'; lower.style.zIndex='1';
+    if(back){
+      upper.style.transform='translateX(0)';
+      lower.style.transform='translateX(-12%)';
+      scrim.style.opacity='0.38';
+    }else{
+      upper.style.transform='translateX(100%)';
+      lower.style.transform='translateX(0)';
+      scrim.style.opacity='0';
+    }
+    void upper.offsetWidth;   // 让起点样式落地，transitions 才有起点
+    for(const el of _trEls){
+      el.style.transition='transform '+D+'ms '+EASE;
+    }
+    scrim.style.transition='opacity '+D+'ms ease-out';
+    if(back){
+      upper.style.transform='translateX(100%)';
+      lower.style.transform='translateX(0)';
+      scrim.style.opacity='0';
+    }else{
+      upper.style.transform='translateX(0)';
+      lower.style.transform='translateX(-12%)';
+      scrim.style.opacity='0.38';
+    }
+    _trTimer=setTimeout(trFinish, D+40);
+  }catch(e){
+    try{ trFinish(); }catch(e2){}
+  }
+}
+
 // 子页面左上角返回：等同浏览器后退；无历史（直接打开的链接）时回逻辑上一级
 function uiBack(){
   const mr=document.getElementById('modalRoot');
@@ -1246,6 +1940,7 @@ function go(id, fromPop){
   // 先即时归零滚动：平滑滚动在 WebView 里会让 fixed 导航跟着视口抖一下再回位，
   // 尤其是从长页面切到短页面（提醒 → 车辆）。必须在隐藏旧视图之前归零。
   window.scrollTo(0,0);
+  const _oldId=state.view, _oldEl=_oldId?document.getElementById('view-'+_oldId):null;
   state.view=id;
   document.querySelectorAll('.view').forEach(el=>el.classList.add('hidden'));
   const el=document.getElementById('view-'+id); if(el) el.classList.remove('hidden');
@@ -1263,11 +1958,15 @@ function go(id, fromPop){
   document.querySelectorAll('#bottomTabs button').forEach(b=>{
     b.classList.toggle('active', b.dataset.tab===id);
   });
+  // 高亮胶囊滑到当前 Tab（子页面不移动，保持上一次的位置）
+  if(tabNav && (id==='home'||id==='garage')){ tabNav.setAttribute('data-active', id); lqSlide(tabNav); }
   // 子页面不显示返回条，返回交给系统返回键/手势（window.__motoBack）
   if(typeof renderApp==='function' && APP_VIEW_SET.has(id)){
     state.appReturnTab=id;
     if(id==='home') renderHome(); else if(id==='garage') renderGarage();
   }
+  // 内容都渲染好之后再演动画，避免滑入的是空壳
+  viewTransition(_oldEl, el, viewDir(_oldId, id)==='back');
 }
 
 // 手机网页版返回：关弹窗 → 浏览器后退一级 → 都没有则提示已到首页
@@ -1355,6 +2054,74 @@ function modalExitChoice(onDiscard, onStay){
   return true;
 }
 
+/* 历史记录页：回到顶部（滑到第 20 条之后，往下滑弹出、往上滑收起） */
+(function(){
+  var btn=null, shown=false, lastY=0, acc=0, thr=null, tick=false;
+  var ARROW='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>';
+
+  function el(){
+    if(btn) return btn;
+    btn=document.createElement('button');
+    btn.type='button'; btn.id='toTopBtn'; btn.className='to-top';
+    btn.setAttribute('aria-label','回到顶部'); btn.setAttribute('aria-hidden','true');
+    btn.innerHTML=ARROW;
+    btn.addEventListener('click',function(){
+      var reduce=false;
+      try{ reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+      try{ window.scrollTo({top:0,behavior:reduce?'auto':'smooth'}); }catch(e){ window.scrollTo(0,0); }
+      hide();
+    });
+    document.body.appendChild(btn);
+    return btn;
+  }
+  // 第 20 条（不足 20 条时取最后一条）进入视野的位置；不缓存过夜，切页/重渲染会清掉
+  function threshold(){
+    if(thr!=null) return thr;
+    var rows=document.querySelectorAll('#view-services .svc-row');
+    if(!rows.length){ thr=Infinity; return thr; }
+    var row=rows[Math.min(19,rows.length-1)];
+    var y=window.scrollY||window.pageYOffset||0;
+    thr=row.getBoundingClientRect().top+y+40;
+    return thr;
+  }
+  function show(){
+    if(shown) return; shown=true;
+    var b=el();
+    b.classList.remove('tot-in','tot-out'); void b.offsetWidth;   // 强制重排，让动画能重放
+    b.classList.add('tot-in');
+    b.setAttribute('aria-hidden','false');
+  }
+  function hide(){
+    if(!shown||!btn) return; shown=false;
+    btn.classList.remove('tot-in'); void btn.offsetWidth;
+    btn.classList.add('tot-out');
+    btn.setAttribute('aria-hidden','true');
+  }
+  function update(){
+    var y=window.scrollY||window.pageYOffset||0;
+    var vh=window.innerHeight;
+    var dy=y-lastY; lastY=y;
+    if(state.view!=='services'){ hide(); acc=0; return; }
+    if((y+vh)<threshold()){ hide(); acc=0; return; }   // 还没滑到第 20 条：不出现
+    acc+=dy;
+    if(acc>6){ if(!shown) show(); acc=0; }             // 往下滑 → 弹出
+    else if(acc<-6){ if(shown) hide(); acc=0; }        // 往上滑 → 收起
+  }
+  function schedule(){
+    if(tick) return;
+    tick=true;
+    var raf=(typeof requestAnimationFrame==='function')?requestAnimationFrame:function(f){ return setTimeout(f,16); };
+    raf(function(){ tick=false; update(); });
+  }
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',function(){ thr=null; schedule(); },{passive:true});
+  var _go=go;
+  go=function(){ var r=_go.apply(this,arguments); thr=null; acc=0; if(shown) hide(); schedule(); return r; };
+  var _ra=renderAll;
+  renderAll=function(){ thr=null; var r=_ra.apply(this,arguments); schedule(); return r; };
+  setTimeout(function(){ try{ el(); }catch(e){} },0);
+})();
+
 window.__motoBack=appBack;
 
 // 列表行左滑露出编辑 / 长按直接编辑（手机网页版触屏优化）
@@ -1395,6 +2162,8 @@ window.__motoBack=appBack;
 function slideTo(id, dir){
   go(id);
   const el=document.getElementById('view-'+id); if(!el) return;
+  // go() 已经播了滑动转场（tr-layer 是绝对定位的两层），再叠淡入会打断位移
+  if(el.classList.contains('tr-layer')) return;
   // 只用透明度淡入，绝不给视图加 transform：transform 会创建包含块，
   // 让 fixed 的底部导航在 WebView 里跳一下坐标（点击切换不跳就是因为没这段动画）。
   el.style.animation='none';
@@ -1828,8 +2597,8 @@ function renderServices(){
     (list.length?'<div class="'+CARD+' overflow-hidden">'+
       '<div class="svc-head border-b border-slate-100 bg-slate-50/70 px-4 py-2 text-[11px] font-medium text-slate-400 dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400"><span>类型</span><span>日期</span><span>车辆</span><span>里程</span><span>保养信息</span><span></span></div>'+
       list.map(s=>
-      '<div class="svc-row cursor-pointer border-b border-slate-100 px-3 py-2.5 last:border-0 dark:border-neutral-800" onclick="openSvcDetail(\''+s.id+'\')" title="查看详情">'+
-        '<span class="svc-type rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">'+esc(typeName(s.type))+'</span>'+
+      '<div class="svc-row cursor-pointer border-b border-slate-100 px-3 py-2.5 last:border-0 dark:border-neutral-800" onclick="openSvcDetail(\''+s.id+'\',this)" title="查看详情">'+
+        '<span class="svc-type rounded-md px-1.5 py-0.5 text-[11px] font-semibold" data-t="'+esc(s.type||'other')+'">'+esc(typeName(s.type))+'</span>'+
         '<span class="svc-when text-[13px] text-slate-500 dark:text-neutral-400">'+esc(s.date)+'</span>'+
         '<span class="svc-plate text-[13px] text-slate-500 dark:text-neutral-400">'+esc(plate(s.vehicleId))+'</span>'+
         '<div class="svc-act flex shrink-0 gap-0.5"><button onclick="event.stopPropagation();editService(\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-neutral-800" title="编辑 / 删除">'+ic('edit')+'</button></div>'+
@@ -1866,9 +2635,13 @@ function serviceForm(id){
 
       selectField('保养类型','type',SERVICE_TYPES,t,true).replace('<select name="type"','<select name="type" id="svcType" onchange="syncServiceFields(1)"')+
 
-      field('保养日期','date',s?.date||todayStr(),true,'','date')+
+      '<div class="grid grid-cols-2 gap-3 sm:col-span-2">'+
 
-      field('保养时里程（km）','odo',s?.odo??currentOdo(DB.vehicles.find(v=>v.id===preset)||DB.vehicles[0]),true,'','number','min="0" step="1"')+
+        field('保养日期','date',s?.date||todayStr(),true,'','date')+
+
+        field('保养时里程（km）','odo',s?.odo??currentOdo(DB.vehicles.find(v=>v.id===preset)||DB.vehicles[0]),true,'','number','min="0" step="1"')+
+
+      '</div>'+
 
       field('门店 / 服务商','shop',s?.shop||'',false,'如：XX 机车俱乐部')+
 
@@ -1876,11 +2649,15 @@ function serviceForm(id){
 
       '<div id="oilBox" class="sm:col-span-2 grid gap-4 sm:grid-cols-2">'+
 
-        field('机油型号','model',(s?s.model||'':lastSvcVal(preset,'oil','model')),false,'如：Shell Rimula 10W-40')+
+        '<div class="grid grid-cols-2 gap-3 sm:col-span-2">'+
 
-        field('用量（ml）','qty',(s?s.qty||'':lastSvcVal(preset,'oil','qty')),false,'如：1200','number','min="0" step="10"')+
+          field('机油型号','model',(s?s.model||'':lastSvcVal(preset,'oil','model')),false,'如：Shell Rimula 10W-40')+
 
-        field('补充用量（ml）','topUp',(s&&s.topUp!==''&&s.topUp!=null?s.topUp:''),false,'补充时填写，如：200','number','min="0" step="10"')+
+          field('用量（ml）','qty',(s?s.qty||'':lastSvcVal(preset,'oil','qty')),false,'如：1200','number','min="0" step="10"')+
+
+        '</div>'+
+
+        '<div class="sm:col-span-2">'+field('补充用量（ml）','topUp',(s&&s.topUp!==''&&s.topUp!=null?s.topUp:''),false,'补充时填写，如：200','number','min="0" step="10"')+'</div>'+
 
         '<p class="sm:col-span-2 text-[11px] leading-5 text-slate-400 dark:text-neutral-400">补充用量会累加到最近一次换机油那条记录上（历史里不新增条目，绿色显示「已补充 200 ml（当时里程）」，不计入换油周期）。</p>'+
 
@@ -2001,8 +2778,10 @@ function fuelForm(id){
   const body=
     '<div class="grid gap-4 sm:grid-cols-2">'+
       selectField('车辆','vehicleId',vehicleOptions(),preset,true)+
-      field('加油时间','date',s?.date||todayStr(),true,'','date')+
-      field('当前里程（km）','odo',s?.odo??currentOdo(DB.vehicles.find(v=>v.id===preset)||DB.vehicles[0]),true,'','number','min="0" step="1"')+
+      '<div class="grid grid-cols-2 gap-3 sm:col-span-2">'+
+        field('加油时间','date',s?.date||todayStr(),true,'','date')+
+        field('当前里程（km）','odo',s?.odo??currentOdo(DB.vehicles.find(v=>v.id===preset)||DB.vehicles[0]),true,'','number','min="0" step="1"')+
+      '</div>'+
       field('加油容量（升）','liters',s?.liters??'',true,'如：4.85','number','min="0" step="0.01"')+
     '</div>'+areaField('备注','note',s?.note||'','可选，如 95# 加满');
   openModal({
@@ -2114,9 +2893,13 @@ function repairForm(id){
 
       selectField('车辆','vehicleId',vehicleOptions(),preset,true)+
 
-      field('维修日期','date',r?.date||todayStr(),true,'','date')+
+      '<div class="grid grid-cols-2 gap-3 sm:col-span-2">'+
 
-      field('里程（km）','odo',r?.odo??currentOdo(DB.vehicles.find(v=>v.id===preset)||DB.vehicles[0]),false,'','number','min="0" step="1"')+
+        field('维修日期','date',r?.date||todayStr(),true,'','date')+
+
+        field('里程（km）','odo',r?.odo??currentOdo(DB.vehicles.find(v=>v.id===preset)||DB.vehicles[0]),false,'','number','min="0" step="1"')+
+
+      '</div>'+
 
       field('费用（元）','cost',r?.cost??'',false,'0.00','number','min="0" step="0.01"')+
 
@@ -2333,7 +3116,7 @@ function renderTemplates(){
 
       '<div class="flex-1 rounded-xl bg-slate-50 p-2 text-center dark:bg-neutral-950"><p class="text-lg font-bold text-amber-600 dark:text-amber-300">'+(t.intervalDays||'—')+'</p><p class="text-[10px] text-slate-400">天数周期</p></div></div>'+
 
-      (t.note?'<p class="mt-2 text-[11px] text-slate-400">'+esc(t.note)+'</p>':'')+
+      (t.note?'<p class="mt-2 text-[11px] leading-relaxed text-slate-400" style="white-space:pre-wrap;word-break:break-word">'+esc(t.note)+'</p>':'')+
 
       '<div class="mt-3 flex gap-2"><button class="'+BTN_G+' !px-2.5 !py-1 !text-xs" onclick="templateForm(\''+t.id+'\')">'+ic('edit')+'编辑</button><button class="'+BTN_G+' !px-2.5 !py-1 !text-xs !text-rose-600" onclick="delRecord(\'templates\',\''+t.id+'\')">'+ic('trash')+'删除</button></div></div>').join('')+'</div>'+
 
@@ -2931,7 +3714,7 @@ function showCloudConflict(cloudData,revC,reason){
   const cnt=d=>['vehicles','services','repairs','insurances','inspections'].reduce((a,k)=>a+((d&&Array.isArray(d[k])&&d[k].length)||0),0);
   const root=document.getElementById('modalRoot');
   root.innerHTML=
-    '<div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"></div>'+
+    '<div class="pop-dim"></div>'+
     '<div class="relative mx-auto my-4 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 sm:my-10">'+
       '<div class="border-b border-slate-200 px-5 py-3.5 dark:border-neutral-800"><h3 class="text-sm font-bold sm:text-base">云同步冲突：请选择保留哪一侧</h3></div>'+
       '<div class="space-y-4 p-5">'+
@@ -2945,6 +3728,7 @@ function showCloudConflict(cloudData,revC,reason){
         '<button type="button" class="w-full text-center text-xs text-slate-400 underline" onclick="closeModal()">暂不处理</button>'+
       '</div></div>';
   root.classList.remove('hidden'); document.body.style.overflow='hidden';
+  popInModal(root);
   CLOUD.pendingCloud=cloudData; CLOUD.pendingRev=revC;
 }
 async function cloudChoose(which){
@@ -3075,8 +3859,25 @@ const APP_TABS = [
   ['garage','车辆','motorcycle']
 ];
 
+function lqSlide(nav){
+  try{
+    if(!nav || !nav.getAttribute) return;
+    const now=nav.getAttribute('data-active')||'home';
+    if(nav.dataset && nav.dataset.lqPrev===now) return;
+    if(nav.dataset) nav.dataset.lqPrev=now;
+    nav.classList.remove('lq-moving');
+    void nav.offsetWidth;
+    nav.classList.add('lq-moving');
+    clearTimeout(lqSlide._t);
+    lqSlide._t=setTimeout(function(){ try{ nav.classList.remove('lq-moving'); }catch(e){} }, 480);
+  }catch(e){}
+}
+
 function renderBottomTabs(){
   const nav=document.getElementById('bottomTabs'); if(!nav) return;
+  const _v=(typeof state!=='undefined'&&state.view)||'home';
+  nav.setAttribute('data-active', _v==='garage'?'garage':'home');
+  lqSlide(nav);
   nav.querySelectorAll('button').forEach(b=>{
     const tab=b.dataset.tab;
     const def=APP_TABS.find(t=>t[0]===tab);
@@ -3112,8 +3913,8 @@ function renderHome(){
       '<button class="'+BTN_P+' mt-3" onclick="editProfile()">'+ic('plus')+'填写档案信息</button></div>';
 
   box.innerHTML=
-    '<div class="flex items-center justify-between"><h1 class="text-lg font-bold">记录</h1>'+
-      '<button onclick="syncNetDate(true)" title="重新校时" class="text-xs text-slate-400">'+ic('refresh','h-4 w-4')+'</button></div>'+
+    '<div id="recHeadRow" class="flex items-center justify-between"><h1 class="text-lg font-bold">记录</h1>'+
+      '<button type="button" onclick="refreshRecords(this)" title="刷新" aria-label="刷新" class="rec-refresh">'+ic('refresh')+'</button></div>'+
     vcard+
     '<div class="'+CARD+' p-4"><div class="mb-3 flex items-center justify-between"><h3 class="text-sm font-bold">最近保养</h3>'+
       '<span class="text-[11px] text-slate-400">'+todayStr()+'</span></div>'+
@@ -3130,8 +3931,8 @@ function renderGarage(){
   const v=currentVehicle();
   const odo=v?currentOdo(v):0;
   const quick=[
-    ['services','历史记录','wrench'],
-    ['policies','保险年检','shield']
+    ['services','历史记录','wrench','qic-indigo'],
+    ['policies','保险年检','shield','qic-green']   // 浅绿：和保养区分开
   ];
   const recent=[...DB.services].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
 
@@ -3145,14 +3946,25 @@ function renderGarage(){
         '<span class="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-neutral-900 via-black to-neutral-900 ring-1 ring-[#C9A227]/70" style="color:#E8C36A">'+BIKE_SVG_L+'</span>'+
         '<p class="min-w-0 flex-1 truncate text-base font-bold">'+esc(v.model)+'</p>'+
         '<button type="button" title="编辑档案" aria-label="编辑档案" class="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600 dark:border-neutral-700 dark:hover:bg-neutral-800" onclick="editProfile()">'+ic('edit')+'</button></div>'+
-        '<div class="mt-4 grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 pt-3 text-center dark:divide-neutral-800 dark:border-neutral-800">'+
-          '<div class="px-1"><p class="truncate text-[15px] font-bold" title="'+esc(v.plate||'')+'">'+esc(v.plate||'—')+'</p><p class="text-[10px] text-slate-400">车牌</p></div>'+
-          '<div class="px-1"><p class="text-base font-bold">'+fmtNum(odo)+'</p><p class="text-[10px] text-slate-400">当前里程</p></div>'+
-          '<div class="px-1"><p class="text-base font-bold">'+templatesOf(v.id).filter(t=>t.enabled!==false&&t.key!=='fuel').length+'</p><p class="text-[10px] text-slate-400">保养项目</p></div>'+
-        '</div></div>'
+        // 档案里写了备注：底部这一块就用来完整显示备注（保留录入时的换行 / 空行），
+        // 没写备注才退回「保养项目」计数
+        (v.note&&String(v.note).trim()
+          ? '<div class="mt-4 grid grid-cols-2 divide-x divide-slate-100 border-t border-slate-100 pt-3 text-center dark:divide-neutral-800 dark:border-neutral-800">'+
+              '<div class="px-1"><p class="truncate text-[15px] font-bold" title="'+esc(v.plate||'')+'">'+esc(v.plate||'—')+'</p><p class="text-[10px] text-slate-400">车牌</p></div>'+
+              '<div class="px-1"><p class="text-base font-bold">'+fmtNum(odo)+'</p><p class="text-[10px] text-slate-400">当前里程</p></div>'+
+            '</div>'+
+            '<div class="mt-3 border-t border-slate-100 pt-2.5 dark:border-neutral-800">'+
+              '<p class="mb-1 text-[10px] font-medium text-slate-400 dark:text-neutral-500">档案备注</p>'+
+              '<p class="v-note">'+esc(v.note)+'</p>'+
+            '</div>'
+          : '<div class="mt-4 grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 pt-3 text-center dark:divide-neutral-800 dark:border-neutral-800">'+
+              '<div class="px-1"><p class="truncate text-[15px] font-bold" title="'+esc(v.plate||'')+'">'+esc(v.plate||'—')+'</p><p class="text-[10px] text-slate-400">车牌</p></div>'+
+              '<div class="px-1"><p class="text-base font-bold">'+fmtNum(odo)+'</p><p class="text-[10px] text-slate-400">当前里程</p></div>'+
+              '<div class="px-1"><p class="text-base font-bold">'+templatesOf(v.id).filter(t=>t.enabled!==false&&t.key!=='fuel').length+'</p><p class="text-[10px] text-slate-400">保养项目</p></div>'+
+            '</div>')+'</div>'
       :'<div class="'+CARD+' p-5 text-center"><p class="text-sm text-slate-500">还没有车辆档案</p><button class="'+BTN_P+' mt-3" onclick="vehicleForm(null)">'+ic('plus')+'添加车辆</button></div>')+
     '<div class="grid grid-cols-2 gap-2">'+quick.map(q=>
-      '<button onclick="go(\''+q[0]+'\')" class="'+CARD+' flex flex-col items-center gap-2 p-3 text-xs font-medium">'+ic(q[2],'h-5 w-5 text-indigo-500')+q[1]+'</button>').join('')+'</div>'+
+      '<button onclick="go(\''+q[0]+'\')" class="'+CARD+' flex flex-col items-center gap-2 p-3 text-xs font-medium">'+ic(q[2],'h-5 w-5 '+(q[3]||'qic-indigo'))+q[1]+'</button>').join('')+'</div>'+
     '<div class="'+CARD+' overflow-hidden"><div class="border-b border-slate-100 px-4 py-3 text-sm font-bold dark:border-neutral-800">更多设置</div>'+
       moreMenuRows()+'</div>'+
     '<p class="pt-1 text-center text-[11px] text-slate-400">数据存于本机与你的私有仓库</p>';
@@ -3371,6 +4183,104 @@ if(typeof location!=='undefined' && /[?&]demo=1/.test(location.search)){
   ];
   _d.inspections=[{id:uid(),vehicleId:_v.id,lastDate:_off(-200),expiryDate:_off(160),org:'市车管所'}];
   DB=_d; ensureTemplatesAll(DB); state.scopeVehicle=_v.id; saveDB(); applyTheme(); renderAll(); go('home'); toast('已载入演示数据');
+}
+
+
+/* ===== 记录页刷新：普通按钮刷新 + 结果小卡片 =====
+   点右上角刷新 → 图标转圈 → 结果卡片从按钮位置长出来，落到记录那一行水平居中，
+   宽度由文字决定；曲线和详情卡片一样（.22,.9,.24,1），结尾不做落点跳动。 */
+let _syncWrap=null, _syncHideT=0;
+
+function _syncRowRect(){
+  const row=document.getElementById('recHeadRow');
+  if(!row) return null;
+  const r=row.getBoundingClientRect();
+  if(!r.width || !r.height) return null;
+  if(r.bottom<0 || r.top>window.innerHeight) return null;
+  return r;
+}
+
+function syncPopHide(){
+  const wrap=_syncWrap;
+  if(!wrap) return;
+  _syncWrap=null;
+  const pill=wrap.firstChild;
+  try{
+    if(pill){
+      pill.style.transition='transform 240ms cubic-bezier(.4,0,.9,.4), opacity 200ms ease-in';
+      pill.style.opacity='0';
+      pill.style.transform='translate(0px,-3px) scale(.94,.94)';
+    }
+    setTimeout(function(){ try{ wrap.remove(); }catch(e){} }, 260);
+  }catch(e){ try{ wrap.remove(); }catch(err){} }
+}
+
+function syncPopup(msg, type){
+  if(!msg) return;
+  try{
+    if(_syncWrap){ try{ _syncWrap.remove(); }catch(e){} _syncWrap=null; }
+    clearTimeout(_syncHideT);
+
+    const row=_syncRowRect();
+    const cy=row ? (row.top+row.height/2) : 104;
+
+    const wrap=document.createElement('div');
+    wrap.className='sync-pop-wrap';
+    wrap.style.top=cy.toFixed(1)+'px';
+
+    const pill=document.createElement('div');
+    pill.className='sync-pop'+(type==='error'?' is-err':'');
+    pill.innerHTML='<span class="sync-pop-ico">'+ic(type==='error'?'alert':'check','')+'</span>'+
+                   '<span>'+esc(msg)+'</span>';
+    wrap.appendChild(pill);
+    document.body.appendChild(wrap);
+    _syncWrap=wrap;
+
+    // 起点：刚点的刷新按钮（_popRect 在 pointerdown 捕获阶段记下）；
+    // 键盘/脚本触发时 _popRect 可能是别处的按钮，离得远就不用，退回当前刷新按钮本身
+    const f=pill.getBoundingClientRect();
+    const near=function(r){ return r && r.width && Math.abs((r.top+r.height/2)-cy)<140; };
+    const rb=document.querySelector('.rec-refresh');
+    const br=rb ? rb.getBoundingClientRect() : null;
+    let from=null;
+    if(near(_popRect)) from=_popRect;
+    else if(near(br)) from=br;
+    else if(row) from={left:row.left+row.width-32, top:row.top+(row.height-32)/2, width:32, height:32};
+    if(from && f.width && f.height && !_detailReduced()){
+      const o={
+        sx: Math.max(.10, Math.min(1, from.width/f.width)),
+        sy: Math.max(.16, Math.min(1, from.height/f.height)),
+        dx: (from.left+from.width/2)-(f.left+f.width/2),
+        dy: (from.top+from.height/2)-(f.top+f.height/2)
+      };
+      pill.style.transition='none';
+      pill.style.opacity='0';
+      pill.style.transform='translate('+o.dx.toFixed(2)+'px,'+o.dy.toFixed(2)+'px) scale('+o.sx.toFixed(4)+','+o.sy.toFixed(4)+')';
+      void pill.offsetWidth;                       // 起点样式落地，后面的改动才走 transition
+      pill.style.transition='transform 300ms cubic-bezier(.22,.9,.24,1), opacity 180ms ease-out';
+      pill.style.opacity='1';
+      pill.style.transform='translate(0px,0px) scale(1,1)';
+    }else{
+      pill.style.transition='opacity 180ms ease-out';
+      pill.style.opacity='1';
+    }
+
+    _syncHideT=setTimeout(syncPopHide, 1600);
+  }catch(e){}
+}
+
+async function refreshRecords(btn){
+  if(refreshRecords._busy) return;
+  refreshRecords._busy=true;
+  if(btn) btn.classList.add('spinning');
+  let ok=false;
+  try{ ok=await syncNetDate(false); }catch(e){ ok=false; }
+  if(btn) btn.classList.remove('spinning');
+  refreshRecords._busy=false;
+  let d='';
+  try{ d=(typeof NET_DATE==='string' && NET_DATE) ? NET_DATE : todayStr(); }catch(e){ d=''; }
+  if(ok) syncPopup('已同步 · '+d, 'ok');
+  else syncPopup('校时失败，仍用本机时间', 'error');
 }
 
 
