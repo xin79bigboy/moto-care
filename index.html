@@ -171,6 +171,23 @@
   .dlg-hint{ margin:6px 0 0; font-size:11px; line-height:1.6; color:#94a3b8; }
   .dlg-actions{ display:flex; gap:10px; margin-top:18px; }
   .dlg-actions button{ flex:1; min-height:50px; font-size:14px; }
+  /* 历史记录详情卡片：居中只读，点卡片外关闭 */
+  .svc-row[onclick]{ cursor:pointer; }
+  .detail-card{ width:100%; max-width:420px; border-radius:16px; border:1px solid rgba(148,163,184,.35); background:#fff; box-shadow:0 24px 60px -12px rgba(0,0,0,.5); overflow:hidden; }
+  .dark .detail-card{ background:#0f172a; border-color:#334155; }
+  .detail-head{ display:flex; align-items:center; gap:8px; padding:14px 16px; border-bottom:1px solid rgba(148,163,184,.25); }
+  .detail-title{ margin:0; font-size:15px; font-weight:700; color:#0f172a; }
+  .dark .detail-title{ color:#f1f5f9; }
+  .detail-sub{ margin:2px 0 0; font-size:11px; color:#94a3b8; }
+  .detail-body{ padding:10px 16px 16px; max-height:min(62vh,460px); overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .detail-row{ display:flex; gap:12px; padding:8px 0; border-bottom:1px dashed rgba(148,163,184,.22); font-size:13px; line-height:1.5; }
+  .detail-row:last-child{ border-bottom:0; }
+  .detail-k{ flex:0 0 76px; color:#94a3b8; }
+  .detail-v{ flex:1; min-width:0; color:#0f172a; word-break:break-word; }
+  .dark .detail-v{ color:#e5e7eb; }
+  .detail-note{ margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(148,163,184,.14); font-size:12.5px; line-height:1.7; color:#334155; white-space:pre-wrap; word-break:break-word; }
+  .dark .detail-note{ color:#cbd5e1; }
+  .detail-empty{ margin:6px 0; font-size:12.5px; color:#94a3b8; }
   /* 编辑弹窗：始终是满屏的手机页面，桌面窗口里限制在手机宽度并居中 */
   #modalRoot{ display:flex; align-items:flex-start; justify-content:center; }
   #modalRoot.hidden{ display:none !important; }
@@ -548,7 +565,7 @@ const state = {
 
   filters:{ from:'', to:'', minKm:'', maxKm:'', type:'all', vehicle:'all', kw:'' },
 
-  chartMode:'month', chartVehicle:'all', svcFrom:'', svcTo:'',
+  chartMode:'month', chartVehicle:'all', svcFrom:'', svcTo:'', svcTypesOpen:false,
   svcFromY:'', svcFromM:'', svcToY:'', svcToM:''
 
 };
@@ -685,21 +702,40 @@ function latestOdoOf(vid){
   return best?best.odo:null;
 }
 
-// 当前里程：只用历史记录里最新那条（不取历史最大值、不叠加周期推算），
+// 这辆车记录过的最大表显里程（里程表只增不减，用作当前里程的下限）
+function maxOdoOf(vid){
+  if(!vid) return null;
+  let mx=null;
+  (Array.isArray(DB.services)?DB.services:[]).forEach(s=>{
+    if(!s||s.vehicleId!==vid) return;
+    const o=Number(s.odo)||0; if(!o) return;
+    if(mx==null||o>mx) mx=o;
+  });
+  return mx;
+}
+
+// 当前里程参考值：最新日期那条为主，历史最大值兜底 ——
+// 正常递增时跟着最新记录走；补录或误填出更小里程时，不会让当前里程倒退。
+function refOdoOf(vid){
+  const cand=[latestOdoOf(vid),maxOdoOf(vid)].filter(x=>x!=null);
+  return cand.length?Math.max.apply(null,cand):null;
+}
+
+// 当前里程：取「最新日期」那条记录，历史最大值兜底（不叠加周期推算）；
 // 一条记录都没有时才退回档案里手填的里程
 const currentOdo = v => {
   if(!v) return 0;
-  const lo=latestOdoOf(v.id);
-  if(lo!=null) return lo;
+  const ref=refOdoOf(v.id);
+  if(ref!=null) return ref;
   return Number(v.currentOdo!=null?v.currentOdo:v.initialOdo)||0;
 };
 
-/* 当前里程只认「最近一条记录」里的表显里程：不取历史最大值、也不叠加周期推算
-   （同一天多条记录时，后添加的那条优先）*/
+/* 保存记录后按同一规则重算当前里程：最新日期那条为主、历史最大值兜底，不叠加周期推算
+   （同一天多条记录时，后添加的那条优先，但结果仍不低于历史最大值）*/
 function recalcCurrentOdo(vid){
   const v=DB.vehicles.find(x=>x.id===vid); if(!v) return;
-  const lo=latestOdoOf(vid);
-  v.currentOdo = lo!=null?lo:(Number(v.currentOdo)||Number(v.initialOdo)||0);
+  const ref=refOdoOf(vid);
+  v.currentOdo = ref!=null?ref:(Number(v.currentOdo)||Number(v.initialOdo)||0);
 }
 
 const inScope = x => { const s=scopeValid(); return s==='all' || (!!x && ((x.vehicleId||x.id)===s)); };
@@ -814,6 +850,59 @@ function closeModal(){
 
   document.body.style.overflow='';
 
+}
+
+/* ===== 历史记录详情：只读卡片，只显示填过的字段 ===== */
+function svcDetailRows(s){
+  const rows=[];
+  const add=(k,v)=>{ const t=(v==null?'':String(v)).trim(); if(!t||t==='0') return; rows.push([k,t]); };
+  if(Number(s.odo)>0) add('里程', fmtNum(s.odo)+' km');
+  add('机油型号', s.model);
+  add('配件名称', s.partName);
+  add('规格型号', s.spec);
+  if(Number(s.qty)>0) add('用量', fmtNum(s.qty)+' ml');
+  if(Number(s.topUp)>0) add('补充用量', fmtNum(s.topUp)+' ml'+(Number(s.topUpOdo)?'（'+fmtNum(s.topUpOdo)+' km）':''));
+  if(Number(s.liters)>0) add('加油量', Number(s.liters).toFixed(2)+' L');
+  if(Number(s.cost)>0) add('费用', money(s.cost));
+  add('门店', s.shop);
+  if(Number(s.nextRemindOdo)>0) add('下次提醒里程', fmtNum(s.nextRemindOdo)+' km');
+  if(s.type==='fuel'){
+    const st=fuelStats()[s.id];
+    if(st){ add('距上次加油', fmtNum(st.dist)+' km'); add('百公里油耗', st.l100.toFixed(2)+' L/100km'); }
+  }
+  return rows;
+}
+
+function openSvcDetail(id){
+  const root=document.getElementById('modalRoot');
+  if(!root) return;
+  // 已经有别的弹窗开着时让位（长按编辑、二选一确认等），不要抢焦点
+  if(String(root.innerHTML||'').trim()) return;
+  const s=(DB.services||[]).find(x=>x.id===id); if(!s) return;
+  const rows=svcDetailRows(s);
+  const note=String(s.note||'').trim();
+  root.innerHTML=
+    '<div class="fixed inset-0 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" onclick="closeSvcDetail()">'+
+      '<div class="detail-card" id="svcDetailCard" role="dialog" aria-modal="true" aria-label="保养记录详情" onclick="event.stopPropagation()">'+
+        '<div class="detail-head"><div class="min-w-0 flex-1">'+
+          '<p class="detail-title">'+esc(typeName(s.type))+'</p>'+
+          '<p class="detail-sub">'+esc([s.date,vlabel(s.vehicleId)].filter(Boolean).join(' · '))+'</p>'+
+        '</div></div>'+
+        '<div class="detail-body">'+
+          rows.map(r=>'<div class="detail-row"><span class="detail-k">'+esc(r[0])+'</span><span class="detail-v">'+esc(r[1])+'</span></div>').join('')+
+          (note?'<div class="detail-note">'+esc(note)+'</div>':'')+
+          ((rows.length||note)?'':'<p class="detail-empty">这条记录只填了类型、日期和里程</p>')+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  root.classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+
+function closeSvcDetail(){
+  const root=document.getElementById('modalRoot'); if(!root) return;
+  root.classList.add('hidden'); root.innerHTML='';
+  document.body.style.overflow='';
 }
 
 function confirmDialog(title,msg,onYes,danger=true){
@@ -1116,7 +1205,11 @@ function emptyState(text){ return '<div class="rounded-xl border border-dashed b
 // 子页面左上角返回：等同浏览器后退；无历史（直接打开的链接）时回逻辑上一级
 function uiBack(){
   const mr=document.getElementById('modalRoot');
-  if(mr && !mr.classList.contains('hidden')) return modalExitChoice();
+  if(mr && !mr.classList.contains('hidden')){
+    // 只读详情卡片没有未保存内容，返回键直接关；编辑弹窗才走二选一
+    if(document.getElementById('svcDetailCard')){ closeSvcDetail(); return; }
+    return modalExitChoice();
+  }
   const v=(typeof state!=='undefined'&&state.view)||'home';
   if(!v || v==='home') return;
   if(typeof history!=='undefined' && history.pushState && history.length>1){ history.back(); return; }
@@ -1166,7 +1259,10 @@ function go(id, fromPop){
 function appBack(){
   try{
     const mr=document.getElementById('modalRoot');
-    if(mr && !mr.classList.contains('hidden')){ return modalExitChoice(); }
+    if(mr && !mr.classList.contains('hidden')){
+      if(document.getElementById('svcDetailCard')){ closeSvcDetail(); return true; }
+      return modalExitChoice();
+    }
   }catch(e){}
   // hash 不在首页、且有历史：交给浏览器后退，保证 popstate 统一处理
   const v=(typeof state!=='undefined'&&state.view)||'home';
@@ -1189,6 +1285,13 @@ window.addEventListener('popstate', function(e){
   const mr=document.getElementById('modalRoot');
   const modalOpen = mr && !mr.classList.contains('hidden');
   if(modalOpen){
+    // 只读详情：直接关掉卡片，并撤销这次后退（页面本身不动）
+    if(document.getElementById('svcDetailCard')){
+      closeSvcDetail();
+      const cur0=(typeof state!=='undefined'&&state.view)||'home';
+      try{ history.pushState({mv:1,view:cur0}, '', '#'+cur0); }catch(err0){}
+      return;
+    }
     // 先撤销这次后退：把当前 view 重新压回历史栈，再弹二选一
     const cur=(typeof state!=='undefined'&&state.view)||'home';
     try{ history.pushState({mv:1,view:cur}, '', '#'+cur); }catch(err){}
@@ -1572,6 +1675,13 @@ function setSvcType(k){
 
 }
 
+// 「更多」里选过的类型，收起时退回「全部」，避免列表被一个看不见的按钮筛着
+function toggleSvcTypes(){
+  state.svcTypesOpen=!state.svcTypesOpen;
+  if(!state.svcTypesOpen && ['all','fuel','oil'].indexOf(String(state.filters.type))<0) state.filters.type='all';
+  renderServices();
+}
+
 function fuelStats(){
   const map={}, byV={};
   DB.services.filter(s=>s.type==='fuel').forEach(s=>{ (byV[s.vehicleId]=byV[s.vehicleId]||[]).push(s); });
@@ -1665,19 +1775,31 @@ function renderServices(){
     return esc(L)+(st?'<span class="text-emerald-600 dark:text-emerald-400"> · 距上次 '+fmtNum(st.dist)+' km · '+st.l100.toFixed(2)+' L/100km</span>':'');
   };
   // 机油补充量：绿色标签挂在换油记录信息末尾，不单独成一条历史
+  // 备注：所有类型都补在信息末尾（换油、加油原先看不到备注），小一号灰字另起一行
+  const noteLine=s=>{
+    const n=String(s.note||'').trim();
+    return n?'<span class="note-line mt-0.5 block text-[11px] leading-snug text-slate-400 dark:text-neutral-500">备注：'+esc(n)+'</span>':'';
+  };
   const svcInfo=s=>{
-    if(s.type==='fuel') return fuelLine(s);
+    if(s.type==='fuel') return fuelLine(s)+noteLine(s);
     if(s.type==='other') return esc(s.note||'');
     const base=esc([s.type==='oil'?s.model:'',hasPart(s.type)?s.partName:'',hasSpec(s.type)?s.spec:''].filter(Boolean).join(' · '));
-    return base+(s.type==='oil'&&Number(s.topUp)>0?oilTopTag(s.topUp,Number(s.topUpOdo)||Number(s.odo)||0):'');
+    return base+(s.type==='oil'&&Number(s.topUp)>0?oilTopTag(s.topUp,Number(s.topUpOdo)||Number(s.odo)||0):'')+noteLine(s);
   };
-  const chip=(on,label,call)=>'<button onclick="'+call+'" class="rounded-lg px-2.5 py-1.5 text-xs font-medium transition '+(on?'bg-indigo-600 text-white shadow-sm':'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700')+'">'+label+'</button>';
+  const chip=(on,label,call)=>'<button onclick="'+call+'" class="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium transition '+(on?'bg-indigo-600 text-white shadow-sm':'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700')+'">'+label+'</button>';
+  // 常用三项常驻（全部 / 加油 / 换机油），其余保养类型收在末尾「更多」里，点开才显示
+  const SVC_PIN=[['all','全部'],['fuel','加油'],['oil','换机油']];
+  const SVC_REST=SERVICE_TYPES.filter(t=>!SVC_PIN.some(p=>p[0]===t[0]));
+  const typesOpen=!!state.svcTypesOpen||SVC_REST.some(t=>String(t[0])===String(f.type));
+  const svcTypeBar=()=>SVC_PIN.concat(typesOpen?SVC_REST:[]).map(o=>chip(String(f.type)===String(o[0]),o[1],"setSvcType('"+o[0]+"')")).join('')+
+    '<button type="button" onclick="toggleSvcTypes()" aria-expanded="'+(typesOpen?'true':'false')+'" aria-label="更多保养类型" class="flex shrink-0 items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700" style="white-space:nowrap">'+
+      (typesOpen?'收起':'更多')+ic('chevron','h-4 w-4 transition-transform'+(typesOpen?' rotate-180':''))+'</button>';
   box.innerHTML=
     '<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex min-w-0 items-start gap-1.5">'+backBtn()+'<div class="min-w-0"><h2 class="text-lg font-bold">历史记录</h2><p class="text-xs text-slate-500 dark:text-neutral-400">共 '+list.length+' 条'+(scName?' · '+esc(scName):'')+'</p></div></div>'+
       '<div class="flex justify-end"><button class="'+BTN_P+' !px-2.5 !py-1.5 text-xs" onclick="state.preselectVehicle=\'all\'; serviceForm()">'+ic('plus','h-4 w-4')+'新增记录</button></div></div>'+
     '<div class="'+CARD+' space-y-3 p-3">'+
       '<div class="flex flex-wrap gap-1.5">'+
-        [['all','全部']].concat(SERVICE_TYPES.filter(t=>!['oilFilter','chain','spark','tire','brake'].includes(t[0]))).concat([['fuel','加油']]).map(o=>chip(String(f.type)===String(o[0]),o[1],"setSvcType('"+o[0]+"')")).join('')+
+        svcTypeBar()+
       '</div>'+
       '<div class="space-y-2 border-t border-slate-100 pt-3 dark:border-neutral-800">'+
         '<div class="flex items-center justify-between gap-2"><span class="min-w-0 truncate text-[11px] text-slate-400 dark:text-neutral-400">时间范围'+(svcRangeText()?' · '+esc(svcRangeText()):'（年 / 月）')+'</span>'+
@@ -1691,11 +1813,11 @@ function renderServices(){
     (list.length?'<div class="'+CARD+' overflow-hidden">'+
       '<div class="svc-head border-b border-slate-100 bg-slate-50/70 px-4 py-2 text-[11px] font-medium text-slate-400 dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400"><span>类型</span><span>日期</span><span>车辆</span><span>里程</span><span>保养信息</span><span></span></div>'+
       list.map(s=>
-      '<div class="svc-row border-b border-slate-100 px-3 py-2.5 last:border-0 dark:border-neutral-800">'+
+      '<div class="svc-row cursor-pointer border-b border-slate-100 px-3 py-2.5 last:border-0 dark:border-neutral-800" onclick="openSvcDetail(\''+s.id+'\')" title="查看详情">'+
         '<span class="svc-type rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">'+esc(typeName(s.type))+'</span>'+
-        '<span class="svc-when text-[11px] text-slate-400 dark:text-neutral-400">'+esc(s.date)+'</span>'+
-        '<span class="svc-plate text-[11px] text-slate-400 dark:text-neutral-400">'+esc(plate(s.vehicleId))+'</span>'+
-        '<div class="svc-act flex shrink-0 gap-0.5"><button onclick="editService(\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-neutral-800" title="编辑 / 删除">'+ic('edit')+'</button></div>'+
+        '<span class="svc-when text-[13px] text-slate-500 dark:text-neutral-400">'+esc(s.date)+'</span>'+
+        '<span class="svc-plate text-[13px] text-slate-500 dark:text-neutral-400">'+esc(plate(s.vehicleId))+'</span>'+
+        '<div class="svc-act flex shrink-0 gap-0.5"><button onclick="event.stopPropagation();editService(\''+s.id+'\')" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-indigo-600 dark:hover:bg-neutral-800" title="编辑 / 删除">'+ic('edit')+'</button></div>'+
         '<span class="svc-odo shrink-0 text-sm font-semibold text-slate-800 dark:text-neutral-100">'+fmtNum(s.odo)+' km</span>'+
         '<span class="svc-detail min-w-0 break-words text-xs leading-relaxed text-slate-500 dark:text-neutral-400">'+svcInfo(s)+'</span>'+
       '</div>').join('')+'</div>':emptyState('没有符合条件的保养记录'));
@@ -2381,7 +2503,7 @@ function renderHelp(){
       '<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">快速上手</h3><ol class="space-y-2 text-xs leading-6 text-slate-600 dark:text-neutral-300">'+
         '<li>1. 先填车辆档案：在「车辆」页点右上角「添加车辆」，填车型、车牌和里程表读数。</li>'+
         '<li>2. 在「周期模板」里按自己的骑行强度调整机油、皮带等周期（从「车辆 → 更多设置」进入）；模板按车辆独立保存，改一辆不影响另一辆。</li>'+
-        '<li>3. 在「保养记录」登记每次保养；车辆的「当前里程」只取这辆车最新一条记录里的里程。</li>'+
+        '<li>3. 在「保养记录」登记每次保养；车辆的「当前里程」按最新日期的记录算，历史里出现更大的里程会兜底，不会倒退。</li>'+
         '<li>4. 回「提醒」页看状态，几条待办一眼可见，红色即已超期。</li>'+
       '</ol></div>'+
       '<div class="'+CARD+' p-5"><h3 class="mb-3 text-sm font-bold">保养记录小贴士</h3><ul class="space-y-2 text-xs leading-6 text-slate-600 dark:text-neutral-300">'+
