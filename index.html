@@ -12,7 +12,7 @@
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <link rel="manifest" href="manifest.json">
 
@@ -65,6 +65,21 @@
   }
   /* 吸顶顶栏避开状态栏/刘海（tw-static 在后面的 style 里，需要 !important） */
   header.sticky{ top: var(--sa-top) !important; }
+
+  /* ===== 网页版：没有系统状态栏，顶部不再预留安全区 ===== */
+  :root{ --sa-top: 0px !important; }
+  body{ padding-top: 0 !important; }
+  header.sticky{ top: 0 !important; }
+  body::before{ display:none !important; }          /* 刘海遮条一并去掉 */
+  #modalRoot > div.relative{ padding-top: 0 !important; }
+
+  /* ===== 顶栏「保养日记」这一行整体上下收窄 ===== */
+  header.sticky{ padding-top:6px !important; padding-bottom:6px !important; margin-bottom:12px !important; }
+  header.sticky > div{ row-gap:0 !important; }
+  header.sticky .grid.h-10{ width:34px !important; height:34px !important; border-radius:10px !important; }
+  header.sticky .grid.h-10 > svg{ width:26px !important; height:17px !important; }
+  header.sticky h1{ line-height:1.2 !important; }
+  header.sticky p{ line-height:1.2 !important; }
   /* 滚到顶时，刘海那条缝不能露出内容 */
   body::before{
     content:''; position:fixed; top:0; left:0; right:0; height:var(--sa-top);
