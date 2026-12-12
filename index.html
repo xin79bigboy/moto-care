@@ -345,6 +345,8 @@
   }
   .dark .dlg-card, .dark .detail-card{ background:rgba(23,23,26,.86); border-color:rgba(255,255,255,.12); }
   /* 遮罩：毛玻璃把背景糊掉，暗色下更暗 */
+  .cfm-layer{ position:absolute; inset:0; z-index:60; }
+  .cfm-dim{ z-index:0; }
   .pop-dim{
     position:fixed; inset:0; z-index:0;
     background:rgba(2,6,23,.44);
@@ -686,7 +688,7 @@
 
 <div id="modalRoot" class="fixed inset-0 z-50 hidden"></div>
 
-<div id="toastBox" class="pointer-events-none fixed right-3 top-3 z-[60] flex w-[min(92vw,340px)] flex-col gap-2 sm:right-5 sm:top-5"></div>
+<div id="toastBox" class="pointer-events-none fixed z-[60] flex flex-col items-center gap-2" style="left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:max-content;max-width:min(92vw,340px)"></div>
 
 
 
@@ -1108,6 +1110,7 @@ function toast(msg, type='ok'){
   const el=document.createElement('div');
 
   el.className='fade-in pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs shadow-lg backdrop-blur '+color;
+  el.style.maxWidth='100%'; // 长文案在自适应提示容器内换行，不撑破容器
 
   el.innerHTML='<div class="flex items-start gap-2">'+ic(type==='error'?'alert':'check','h-4 w-4 mt-0.5 shrink-0')+'<span>'+esc(msg)+'</span></div>';
 
@@ -1124,7 +1127,7 @@ function toast(msg, type='ok'){
 let modalPhotos = [];
 
 /* ===== 弹窗容器变换：从被点的按钮位置长出来，收回原路缩回（没有落点跳动）===== */
-let _popRect=null, _popClosing=false, _modalOrigin=null;
+let _popRect=null, _popClosing=false, _modalOrigin=null, _cfmRect=null;
 
 function _popElOf(t){
   try{ return (t && t.closest) ? t.closest('button,[onclick],a,.svc-row') : null; }catch(e){ return null; }
@@ -1174,12 +1177,14 @@ function _popCardOf(root){
   if(!root || !root.querySelector) return null;
   return root.querySelector('div.relative') || root.querySelector('.dlg-card');
 }
-function popInModal(root){
-  const card=_popCardOf(root);
+function popInModal(root, cardB, rectB){
+  const card=cardB || _popCardOf(root);
   if(!card) return;
-  _modalOrigin=_popRect;
-  const o=_popTransform(card, _modalOrigin);
-  if(!o){ _modalOrigin=null; return; }
+  const standalone=(rectB!==undefined);
+  const origin=standalone?rectB:_popRect;
+  if(!standalone) _modalOrigin=_popRect;
+  const o=_popTransform(card, origin);
+  if(!o){ if(!standalone) _modalOrigin=null; return; }
   card.classList.add('pop-anim','no-anim');
   _fxFlat(true);
   _popApply(card,o);
@@ -1192,15 +1197,17 @@ function popInModal(root){
     if(!_popClosing) _fxFlat(false);
   }, 360);
 }
-function popOutModal(card, done){
-  const o=_popTransform(card, _popRect || _modalOrigin);
+function popOutModal(card, done, rectB){
+  const o=_popTransform(card, rectB || _popRect || _modalOrigin);
   if(!o){ done(); return; }
   card.classList.add('pop-anim');
   _fxFlat(true);
   _popApply(card,o);
   // 遮罩跟着一起淡出，否则卡片收完了整页还糊着 300ms 再突然变清晰
   try{
-    const dim=card.parentNode && card.parentNode.querySelector ? card.parentNode.querySelector('.pop-dim') : null;
+    let dim=null;
+    try{ const ly=card.closest ? card.closest('.cfm-layer') : null;
+      dim=ly ? ly.querySelector('.pop-dim') : (card.parentNode && card.parentNode.querySelector ? card.parentNode.querySelector('.pop-dim') : null); }catch(e){}
     if(dim){ dim.style.transition='opacity 260ms ease-out'; dim.style.opacity='0'; }
   }catch(e){}
   setTimeout(done, 300);
@@ -1301,7 +1308,7 @@ function _mfWideBar(root){
   }catch(e){}
 }
 
-function closeModal(){
+function closeModal(after){
 
   const root=document.getElementById('modalRoot');
 
@@ -1309,10 +1316,17 @@ function closeModal(){
 
   const card=_popCardOf(root);
 
+  let finished=false;
   const fin=function(){
+    if(finished) return;
+    finished=true;
     _popClosing=false; _modalOrigin=null;
+    try{ _popRect=null; }catch(e){}
     root.classList.add('hidden'); root.innerHTML='';
     document.body.style.overflow='';
+    // 收回动画彻底结束后再办事：不能在卡片还在缩的时候往同一个 #modalRoot 里塞确认框，
+    // 否则 300ms 后的 fin 会把刚出现的确认框一起清掉（表现为「闪一下就收回」）
+    if(typeof after==='function') after();
   };
 
   // 沿原路缩回被点的那个按钮；连点两次或减少动效时直接收尾
@@ -1489,8 +1503,13 @@ function closeSvcDetail(){
 function confirmDialog(title,msg,onYes,danger=true){
   // 居中强制确认：只能在两个按钮里选一个，点界外/空白处无反应
   const root=document.getElementById('modalRoot');
-  root.innerHTML=
-    '<div class="pop-dim"></div>'+
+  // 编辑页不收回：确认框作为独立层叠在它上面；起点取当前编辑页的删除按钮
+  const delBtn=document.getElementById('mfDel');
+  const fromRect=delBtn ? _rectOf(delBtn) : _popRect;
+  const layer=document.createElement('div');
+  layer.id='confirmLayer'; layer.className='cfm-layer';
+  layer.innerHTML=
+    '<div class="pop-dim cfm-dim"></div>'+
     '<div class="absolute inset-0 flex items-center justify-center p-4">'+
       '<div class="dlg-card">'+
         '<h3 class="dlg-title">'+esc(title)+'</h3>'+
@@ -1502,11 +1521,34 @@ function confirmDialog(title,msg,onYes,danger=true){
         '</div>'+
       '</div>'+
     '</div>';
+  root.appendChild(layer);
   root.classList.remove('hidden');
   document.body.style.overflow='hidden';
-  popInModal(root);
-  document.getElementById('cfmNo').onclick=function(){ closeModal(); };
-  document.getElementById('cfmYes').onclick=function(){ try{ onYes(); }catch(e){ toast(e.message||'操作失败','error'); } closeModal(); };
+  _cfmRect=fromRect;
+  popInModal(root, layer.querySelector('.dlg-card'), fromRect);
+  document.getElementById('cfmNo').onclick=function(){ closeConfirm(); };
+  document.getElementById('cfmYes').onclick=function(){
+    try{ onYes(); }catch(e){ toast(e.message||'操作失败','error'); }
+    closeConfirm(true);
+    if(document.getElementById('mf')) closeModal();
+  };
+}
+function closeConfirm(instant){
+  const root=document.getElementById('modalRoot');
+  const layer=document.getElementById('confirmLayer');
+  if(!layer) return;
+  const card=layer.querySelector('.dlg-card');
+  const fin=function(){
+    if(layer.parentNode) layer.parentNode.removeChild(layer);
+    _cfmRect=null;
+    try{ _fxFlat(false); }catch(e){}
+    if(!root.querySelector('div.relative')){
+      root.classList.add('hidden'); root.innerHTML='';
+      document.body.style.overflow='';
+    }
+  };
+  if(!instant && card && !_detailReduced()) popOutModal(card, fin, _cfmRect);
+  else fin();
 }
 
 /* 表单控件 */
@@ -2676,7 +2718,7 @@ function serviceForm(id){
   openModal({
 
     title:s?'编辑保养记录':'新增保养记录', wide:true, body,
-    onDelete:s?()=>{closeModal();delRecord('services',s.id);}:null,
+    onDelete:s?()=>{delRecord('services',s.id);}:null,
 
     photos:s?.photos||[],
 
@@ -2787,7 +2829,7 @@ function fuelForm(id){
   openModal({
     title:s?'编辑加油记录':'加油记录', wide:true, body,
     photos:s?.photos||[],
-    onDelete:s?()=>{closeModal();delRecord('services',s.id);}:null,
+    onDelete:s?()=>{delRecord('services',s.id);}:null,
     onSubmit(fd){
       if(!fd.get('vehicleId')) throw new Error('请选择车辆');
       if(!fd.get('date')) throw new Error('请选择加油时间');
